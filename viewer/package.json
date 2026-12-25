@@ -1,0 +1,11 @@
+{
+  "name": "one-camera-bullet-time-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --global-name=viewer --target=es2022 --legal-comments=eof --outfile=../docs/app.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --global-name=viewer --outfile=../docs/app.js --watch --servedir=../docs"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

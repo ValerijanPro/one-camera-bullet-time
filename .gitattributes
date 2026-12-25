@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.jpg binary
+*.mp4 binary
+*.woff2 binary
+docs/app.js linguist-generated
+docs/data/** -diff linguist-generated

@@ -1,0 +1,1 @@
+{"faces": {"offset": 0, "shape": [36874, 3], "type": "uint16"}, "joint": {"offset": 221244, "shape": [18439, 4], "type": "uint8"}, "weight": {"offset": 295000, "shape": [18439, 4], "type": "uint8"}}

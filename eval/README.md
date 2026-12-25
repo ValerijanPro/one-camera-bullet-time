@@ -1,0 +1,128 @@
+# Evaluation
+
+Three questions: [does this project improve the motion?](#held-out-athlete-8a59-30-videos-6580-frames) (yes),
+[can physics replace a reference?](#can-physics-replace-a-reference) (no), [can gravity tell the time?](#can-gravity-tell-the-time) (yes, if somebody jumps).
+
+The rules are in [PROTOCOL.md](PROTOCOL.md), the numbers of every single video in [`results_8a59.json`](results_8a59.json) (held out) and
+[`results_1e28.json`](results_1e28.json) (development).
+
+## Held-out athlete `8a59`, 30 videos, 6,580 frames
+
+Mean over videos, 95 % bootstrap interval over videos in brackets.
+
+**Known camera (`calibrated`)**
+
+| | raw | body | smooth | full |
+|---|---:|---:|---:|---:|
+| PA-MPJPE, mm | 44.2 [41.9, 46.5] | 44.3 [42.1, 46.7] | 43.4 [41.3, 45.8] | 43.4 [41.3, 45.8] |
+| MPJPE, mm | 73.4 [70.1, 76.6] | 73.3 [70.2, 76.4] | 72.4 [69.3, 75.5] | 72.4 [69.3, 75.5] |
+| Accel, m/s² | 54.9 [51.3, 58.2] | 53.1 [49.5, 56.4] | 19.2 [17.6, 20.8] | 19.2 [17.6, 20.8] |
+| Path, mm | 330 [289, 372] | 297 [257, 339] | 193 [162, 226] | 123 [94, 154] |
+| Foot skate, cm/s | 561 [499, 625] | 390 [342, 444] | 65 [55, 76] | 39 [29, 51] |
+| Peak hand speed error, km/h | 36.4 [30.1, 43.2] | 32.3 [26.0, 39.3] | 2.7 [2.1, 3.4] | 2.7 [2.1, 3.4] |
+| Peak foot speed error, km/h | 38.0 [32.0, 44.5] | 32.2 [26.3, 38.5] | 1.8 [1.4, 2.3] | 1.7 [1.3, 2.0] |
+| Ground tilt, deg | | | | 1.0 [0.8, 1.1] |
+
+**Unknown camera (`uncalibrated`)**
+
+| | raw | body | smooth | full |
+|---|---:|---:|---:|---:|
+| PA-MPJPE, mm | 44.1 [41.8, 46.5] | 44.2 [42.0, 46.6] | 43.4 [41.2, 45.7] | 43.4 [41.2, 45.7] |
+| MPJPE, mm | 72.3 [68.9, 75.6] | 72.2 [68.9, 75.5] | 71.3 [68.1, 74.6] | 71.3 [68.1, 74.6] |
+| Accel, m/s² | 54.6 [51.0, 57.8] | 52.8 [49.2, 56.1] | 19.2 [17.6, 20.8] | 19.2 [17.6, 20.8] |
+| Path, mm | 417 [366, 472] | 395 [338, 455] | 273 [220, 328] | 196 [139, 257] |
+| Foot skate, cm/s | 645 [574, 718] | 457 [399, 519] | 72 [59, 85] | 42 [30, 57] |
+| Peak hand speed error, km/h | 44.7 [38.1, 51.5] | 38.4 [31.6, 45.9] | 2.8 [2.2, 3.6] | 2.9 [2.2, 3.6] |
+| Peak foot speed error, km/h | 46.1 [39.4, 53.0] | 39.2 [32.6, 46.3] | 2.0 [1.6, 2.5] | 1.9 [1.5, 2.2] |
+| Ground tilt, deg | | | | 1.2 [1.0, 1.5] |
+
+`raw`: every frame on its own. `body`: + one shape and one set of bone lengths. `smooth`: + zero-lag 6 Hz low-pass. `full`: + path solved
+with planted feet and one ground plane. The two peak speed rows are descriptive: they were added after development, before the held-out
+athlete was scored, and have no criterion.
+
+| Criterion, set in advance (`full` against `raw`, calibrated) | Result | |
+|---|---|---|
+| Acceleration error at least 50 % lower | 54.9 → 19.2 m/s² (−65 %) | met |
+| Foot skate at least 50 % lower | 561 → 39 cm/s (−93 %) | met |
+| Path error at least 25 % lower | 330 → 123 mm (−63 %) | met |
+| PA-MPJPE not worse by more than 1 mm | 44.2 → 43.4 mm | met |
+
+## Can physics replace a reference?
+
+For an ordinary video nobody knows the truth. Three things are known anyway: bones do not stretch, a foot that stands still in the
+picture stands still in 3D, and everything in the air falls at 9.81 m/s². Rules and criteria: [PROTOCOL_PHYSICS.md](PROTOCOL_PHYSICS.md),
+written before the first score. Held-out athlete, scored once: 30 videos, 27 jumps in 8 of them. Raw output, frame by frame, known camera.
+
+| | stretch | slide | fall | median g | body size | motion error | pose error |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| InstantHMR medium + fit | 2.5 % | 572 cm/s | 13 % | 10.4 m/s² | 1.06 | 353 mm | 44.2 mm |
+| InstantHMR medium | 2.4 % | 582 cm/s | 25 % | 10.8 m/s² | 1.06 | 347 mm | 44.4 mm |
+| InstantHMR small | 2.5 % | 620 cm/s | 26 % | 10.4 m/s² | 1.05 | 350 mm | 46.1 mm |
+| InstantHMR nano | 2.7 % | 756 cm/s | 28 % | 9.3 m/s² | 1.04 | 440 mm | 52.3 mm |
+| NLF-L | 1.4 % | 352 cm/s | 14 % | 11.5 m/s² | 1.12 | 345 mm | 41.8 mm |
+| three-camera reference | | | | 9.7 m/s² | 1 | | |
+
+| Criterion, set in advance | Result | |
+|---|---|---|
+| The verdict of the three laws agrees with the motion error in at least 70 % of the comparisons | 63 % [55, 70] | **not met** |
+| Median g of InstantHMR medium + fit within 10 % of 9.81 m/s², from at least 10 jumps | 10.38 m/s², 27 jumps | met |
+
+- On the development athlete the first number was 74 % [68, 80]. It did not carry over.
+- The same verdict agrees with the *pose* error in 74 % [67, 81]. There was no criterion for that, so it is an observation to test elsewhere.
+- Within 10 % is not precise: InstantHMR makes this athlete 6 % too large, and a body that is too large falls too fast.
+- InstantHMR medium + fit against NLF-L, video by video: pose +2.4 mm [0.6, 4.3], slide +220 cm/s [175, 268], motion error +8 mm [−26, 46].
+- How far from its true place the athlete stands, median over the videos ([`distance.py`](distance.py), descriptive, added afterwards):
+  InstantHMR medium + fit 1.4 m, NLF-L 3.4 m, at 18 m from the camera; InstantHMR is closer in 30 of 30. On the development athlete 0.2
+  and 1.8 m. The motion error above does not show this, because it removes one constant offset per video.
+- SAM 3D Body was added later, see below.
+
+## Can gravity tell the time?
+
+All 60 test videos run in real time. [`clock.py`](clock.py) divides their frame rate by 1, 4 and 8 and asks how slow they are.
+
+| Slowed by | Videos with a jump it accepts | Median | Range |
+|---|---:|---:|---|
+| 1× | 0 of 60 | | no false alarm |
+| 4× | 6 of 60 | 3.92× | 3.68 to 4.07 |
+| 8× | 6 of 60 | 7.83× | 7.36 to 8.14 |
+
+It was written after both athletes had been seen, so there is no held-out set here, and slowing the clock on paper is easier than real
+high-speed footage with motion blur of its own. Per video: [`results_clock.json`](results_clock.json).
+
+## What the numbers do not say
+
+- Two athletes, one field, tripod cameras. Other body shapes, clothes and places are untested.
+- The reference is itself an estimate from three cameras. Its own jitter sets a floor: filtered at 6 Hz and scored against
+  itself, it reaches 15.7 m/s² acceleration error.
+- MPJPE contains a constant part, because ASPset and MHR do not put hips and shoulders in exactly the same place.
+- These numbers cannot be compared with tables on 3DPW or EMDB: other people, other joints, other frame rate.
+
+## Reproduce
+
+```bash
+# test split of ASPset-510 (1.4 GB, CC0), unpacked to data/ASPset-510/test/{videos,cameras,joints_3d,boxes}
+for part in videos cameras joints_3d boxes; do
+  curl -L https://archive.org/download/aspset510/aspset510_v1_test-$part.tar.gz | tar xz -C data
+done
+
+python -m eval.infer --out cache                                   # GPU; 13,708 frames of 4K video
+python -m eval.run --cache cache --subject 1e28                    # development athlete
+python -m eval.run --cache cache --subject 8a59                    # held-out athlete
+
+# NLF-L: nlf_l_multi_0.3.2.patch6.torchscript from github.com/isarandi/nlf/releases, for non-commercial research
+export NLF_MODEL=path/to/nlf_l.torchscript
+python -m eval.models --cache cache --out cache/models             # GPU; five models on the same frames
+python -m eval.physics --models cache/models --subject 1e28        # development athlete
+python -m eval.physics --models cache/models --subject 8a59        # held-out athlete
+python -m eval.distance --models cache/models
+python -m eval.clock --cache cache
+
+# SAM 3D Body: set the variables described in bullettime/sam3dbody.py
+python -m eval.sam3dbody --cache cache --out cache/sam --subject 8a59    # GPU
+python -m eval.added --cache cache --added cache/sam --subject 8a59
+
+# rebuilds docs/data; FOLDER holds the three clips listed in footage.json, downloaded by hand
+python -m eval.make_demo --footage FOLDER --cache cache/demo
+```
+
+`ASPSET_DIR` points to another dataset folder. Tuning on `8a59` would make its numbers meaningless; use `1e28`.

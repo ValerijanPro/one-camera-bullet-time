@@ -1,0 +1,6 @@
+# tests, evaluation, recording
+-r requirements.txt
+pytest
+c3d
+pillow
+playwright

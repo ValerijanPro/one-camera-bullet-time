@@ -1,0 +1,2421 @@
+{
+ "models": {
+  "instanthmr-medium": {
+   "stretch": 2.109,
+   "slide": 501.066,
+   "fall": 27.089,
+   "motion_mm": 258.594,
+   "pose_mm": 47.974
+  },
+  "instanthmr-medium-fit": {
+   "stretch": 2.099,
+   "slide": 514.454,
+   "fall": 14.263,
+   "motion_mm": 264.376,
+   "pose_mm": 47.02
+  },
+  "instanthmr-nano": {
+   "stretch": 2.324,
+   "slide": 687.498,
+   "fall": 46.049,
+   "motion_mm": 368.955,
+   "pose_mm": 56.307
+  },
+  "instanthmr-small": {
+   "stretch": 2.225,
+   "slide": 581.643,
+   "fall": 26.739,
+   "motion_mm": 307.127,
+   "pose_mm": 50.29
+  },
+  "nlf-l": {
+   "stretch": 1.736,
+   "slide": 482.917,
+   "fall": 15.81,
+   "motion_mm": 272.293,
+   "pose_mm": 38.688
+  }
+ },
+ "gravity": {
+  "reference": {
+   "median_g": 9.676,
+   "iqr": [
+    8.766,
+    10.272
+   ]
+  },
+  "instanthmr-medium": {
+   "median_g": 8.773,
+   "iqr": [
+    6.698,
+    10.055
+   ],
+   "off_reference": 1.651,
+   "size": 1.016
+  },
+  "instanthmr-medium-fit": {
+   "median_g": 9.586,
+   "iqr": [
+    8.505,
+    10.166
+   ],
+   "off_reference": 0.53,
+   "size": 1.016
+  },
+  "instanthmr-nano": {
+   "median_g": 9.393,
+   "iqr": [
+    6.383,
+    12.613
+   ],
+   "off_reference": 4.041,
+   "size": 1.007
+  },
+  "instanthmr-small": {
+   "median_g": 10.155,
+   "iqr": [
+    8.266,
+    12.959
+   ],
+   "off_reference": 2.611,
+   "size": 1.012
+  },
+  "nlf-l": {
+   "median_g": 10.429,
+   "iqr": [
+    9.739,
+    10.722
+   ],
+   "off_reference": 0.757,
+   "size": 1.074
+  }
+ },
+ "tests": {
+  "verdict vs motion_mm": {
+   "agreement": 0.742,
+   "ci95": [
+    0.682,
+    0.798
+   ],
+   "videos": 30
+  },
+  "verdict vs pose_mm": {
+   "agreement": 0.782,
+   "ci95": [
+    0.723,
+    0.838
+   ],
+   "videos": 30
+  },
+  "stretch vs motion_mm": {
+   "agreement": 0.693,
+   "ci95": [
+    0.613,
+    0.77
+   ],
+   "videos": 30
+  },
+  "stretch vs pose_mm": {
+   "agreement": 0.743,
+   "ci95": [
+    0.663,
+    0.817
+   ],
+   "videos": 30
+  },
+  "slide vs motion_mm": {
+   "agreement": 0.733,
+   "ci95": [
+    0.66,
+    0.803
+   ],
+   "videos": 30
+  },
+  "slide vs pose_mm": {
+   "agreement": 0.71,
+   "ci95": [
+    0.637,
+    0.777
+   ],
+   "videos": 30
+  },
+  "fall vs motion_mm": {
+   "agreement": 0.64,
+   "ci95": [
+    0.5,
+    0.77
+   ],
+   "videos": 10
+  },
+  "fall vs pose_mm": {
+   "agreement": 0.62,
+   "ci95": [
+    0.51,
+    0.73
+   ],
+   "videos": 10
+  }
+ },
+ "videos": {
+  "1e28-0001-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.691,
+     "slide": 299.195,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.616,
+     "slide": 376.122,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.718,
+     "slide": 507.672,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.498,
+     "slide": 369.311,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 4.555,
+     "slide": 307.426,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 376.531,
+     "pose_mm": 31.439,
+     "size": 1.05
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 365.416,
+     "pose_mm": 29.926,
+     "size": 1.052
+    },
+    "instanthmr-nano": {
+     "motion_mm": 585.644,
+     "pose_mm": 37.704,
+     "size": 1.031
+    },
+    "instanthmr-small": {
+     "motion_mm": 474.985,
+     "pose_mm": 34.94,
+     "size": 1.034
+    },
+    "nlf-l": {
+     "motion_mm": 345.419,
+     "pose_mm": 35.252,
+     "size": 1.069
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0006-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.131,
+     "slide": 555.161,
+     "fall": 34.872,
+     "g": [
+      8.875,
+      2.471,
+      8.118,
+      6.868,
+      5.692,
+      3.334,
+      6.656,
+      6.122
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.218,
+     "slide": 517.822,
+     "fall": 6.375,
+     "g": [
+      11.19,
+      8.582,
+      10.044,
+      9.629,
+      9.117,
+      8.425,
+      9.253,
+      8.48
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.342,
+     "slide": 794.185,
+     "fall": 64.98,
+     "g": [
+      9.113,
+      14.529,
+      6.634,
+      17.841,
+      12.672,
+      30.746,
+      18.026,
+      24.842
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.038,
+     "slide": 561.749,
+     "fall": 39.438,
+     "g": [
+      14.552,
+      8.359,
+      16.018,
+      15.808,
+      7.01,
+      14.547,
+      10.924,
+      12.811
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.341,
+     "slide": 428.93,
+     "fall": 12.125,
+     "g": [
+      11.28,
+      10.395,
+      10.929,
+      11.299,
+      10.491,
+      11.189,
+      10.209,
+      11.07
+     ]
+    }
+   },
+   "flights": [
+    [
+     33,
+     45
+    ],
+    [
+     54,
+     67
+    ],
+    [
+     77,
+     90
+    ],
+    [
+     99,
+     111
+    ],
+    [
+     123,
+     133
+    ],
+    [
+     146,
+     156
+    ],
+    [
+     169,
+     180
+    ],
+    [
+     191,
+     202
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 172.333,
+     "pose_mm": 36.689,
+     "size": 1.02
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 141.121,
+     "pose_mm": 34.681,
+     "size": 1.022
+    },
+    "instanthmr-nano": {
+     "motion_mm": 407.616,
+     "pose_mm": 38.941,
+     "size": 1.017
+    },
+    "instanthmr-small": {
+     "motion_mm": 215.714,
+     "pose_mm": 37.373,
+     "size": 1.019
+    },
+    "nlf-l": {
+     "motion_mm": 163.151,
+     "pose_mm": 27.557,
+     "size": 1.094
+    }
+   },
+   "reference_g": [
+    10.303,
+    10.062,
+    10.179,
+    10.492,
+    10.435,
+    10.711,
+    9.732,
+    10.119
+   ]
+  },
+  "1e28-0008-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.527,
+     "slide": 445.008,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.577,
+     "slide": 493.222,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.622,
+     "slide": 548.569,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.658,
+     "slide": 508.79,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 0.805,
+     "slide": 300.095,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 220.849,
+     "pose_mm": 39.483,
+     "size": 1.011
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 242.42,
+     "pose_mm": 38.756,
+     "size": 1.008
+    },
+    "instanthmr-nano": {
+     "motion_mm": 284.063,
+     "pose_mm": 48.769,
+     "size": 1.003
+    },
+    "instanthmr-small": {
+     "motion_mm": 354.232,
+     "pose_mm": 46.253,
+     "size": 1.002
+    },
+    "nlf-l": {
+     "motion_mm": 191.115,
+     "pose_mm": 32.58,
+     "size": 1.061
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0011-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.825,
+     "slide": 389.11,
+     "fall": 2.25,
+     "g": [
+      9.91,
+      10.064,
+      12.33,
+      9.897,
+      9.645,
+      9.413,
+      11.091,
+      10.031,
+      7.992,
+      11.098,
+      11.84
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.764,
+     "slide": 347.409,
+     "fall": 4.386,
+     "g": [
+      9.185,
+      10.162,
+      9.913,
+      10.446,
+      9.243,
+      11.069,
+      11.382,
+      9.981,
+      10.24,
+      10.255,
+      10.37
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 1.77,
+     "slide": 489.623,
+     "fall": 26.777,
+     "g": [
+      5.175,
+      7.183,
+      2.452,
+      2.27,
+      8.609,
+      6.3,
+      10.217,
+      7.3,
+      8.026,
+      9.55,
+      4.907
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 1.667,
+     "slide": 429.659,
+     "fall": 7.488,
+     "g": [
+      11.181,
+      13.52,
+      10.545,
+      13.079,
+      11.915,
+      8.252,
+      9.798,
+      8.307,
+      5.282,
+      10.097,
+      13.641
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.28,
+     "slide": 245.478,
+     "fall": 6.525,
+     "g": [
+      9.789,
+      10.196,
+      10.908,
+      10.59,
+      10.252,
+      10.45,
+      10.604,
+      9.734,
+      10.439,
+      10.492,
+      10.762
+     ]
+    }
+   },
+   "flights": [
+    [
+     48,
+     66
+    ],
+    [
+     84,
+     96
+    ],
+    [
+     116,
+     128
+    ],
+    [
+     151,
+     162
+    ],
+    [
+     212,
+     224
+    ],
+    [
+     248,
+     259
+    ],
+    [
+     279,
+     291
+    ],
+    [
+     315,
+     326
+    ],
+    [
+     347,
+     359
+    ],
+    [
+     374,
+     389
+    ],
+    [
+     406,
+     417
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 228.29,
+     "pose_mm": 54.017,
+     "size": 1.031
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 238.911,
+     "pose_mm": 54.305,
+     "size": 1.032
+    },
+    "instanthmr-nano": {
+     "motion_mm": 284.158,
+     "pose_mm": 55.157,
+     "size": 1.031
+    },
+    "instanthmr-small": {
+     "motion_mm": 251.282,
+     "pose_mm": 55.528,
+     "size": 1.027
+    },
+    "nlf-l": {
+     "motion_mm": 359.716,
+     "pose_mm": 34.753,
+     "size": 1.118
+    }
+   },
+   "reference_g": [
+    8.93,
+    9.853,
+    9.827,
+    10.507,
+    9.607,
+    9.951,
+    9.525,
+    9.128,
+    9.555,
+    9.62,
+    10.31
+   ]
+  },
+  "1e28-0014-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.33,
+     "slide": 307.877,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.219,
+     "slide": 314.449,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.885,
+     "slide": 428.644,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.838,
+     "slide": 304.263,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 2.526,
+     "slide": 303.065,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 158.143,
+     "pose_mm": 28.671,
+     "size": 1.038
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 218.062,
+     "pose_mm": 26.99,
+     "size": 1.037
+    },
+    "instanthmr-nano": {
+     "motion_mm": 387.17,
+     "pose_mm": 42.288,
+     "size": 1.041
+    },
+    "instanthmr-small": {
+     "motion_mm": 219.25,
+     "pose_mm": 33.763,
+     "size": 1.037
+    },
+    "nlf-l": {
+     "motion_mm": 352.59,
+     "pose_mm": 29.822,
+     "size": 1.079
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0018-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.709,
+     "slide": 521.17,
+     "fall": 21.528,
+     "g": [
+      11.922
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.775,
+     "slide": 341.464,
+     "fall": 2.719,
+     "g": [
+      9.543
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.419,
+     "slide": 593.9,
+     "fall": 3.543,
+     "g": [
+      10.158
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 1.884,
+     "slide": 519.606,
+     "fall": 1.442,
+     "g": [
+      9.669
+     ]
+    },
+    "nlf-l": {
+     "stretch": 0.868,
+     "slide": 349.195,
+     "fall": 6.208,
+     "g": [
+      10.419
+     ]
+    }
+   },
+   "flights": [
+    [
+     32,
+     55
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 208.803,
+     "pose_mm": 40.053,
+     "size": 1.02
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 291.791,
+     "pose_mm": 38.334,
+     "size": 1.021
+    },
+    "instanthmr-nano": {
+     "motion_mm": 363.062,
+     "pose_mm": 47.974,
+     "size": 1.002
+    },
+    "instanthmr-small": {
+     "motion_mm": 377.203,
+     "pose_mm": 43.046,
+     "size": 1.008
+    },
+    "nlf-l": {
+     "motion_mm": 176.363,
+     "pose_mm": 40.227,
+     "size": 1.077
+    }
+   },
+   "reference_g": [
+    9.195
+   ]
+  },
+  "1e28-0021-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.238,
+     "slide": 490.31,
+     "fall": 11.611,
+     "g": [
+      9.705,
+      8.671,
+      8.05
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.172,
+     "slide": 563.181,
+     "fall": 21.685,
+     "g": [
+      8.011,
+      7.683,
+      6.645
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.317,
+     "slide": 675.262,
+     "fall": 12.034,
+     "g": [
+      19.32,
+      9.679,
+      10.991
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.302,
+     "slide": 572.461,
+     "fall": 0.655,
+     "g": [
+      12.981,
+      9.874,
+      9.856
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.433,
+     "slide": 756.887,
+     "fall": 12.895,
+     "g": [
+      9.136,
+      8.545,
+      6.893
+     ]
+    }
+   },
+   "flights": [
+    [
+     451,
+     463
+    ],
+    [
+     485,
+     498
+    ],
+    [
+     507,
+     520
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 235.756,
+     "pose_mm": 41.831,
+     "size": 1.033
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 253.273,
+     "pose_mm": 40.747,
+     "size": 1.035
+    },
+    "instanthmr-nano": {
+     "motion_mm": 341.874,
+     "pose_mm": 44.748,
+     "size": 1.024
+    },
+    "instanthmr-small": {
+     "motion_mm": 239.241,
+     "pose_mm": 42.444,
+     "size": 1.033
+    },
+    "nlf-l": {
+     "motion_mm": 349.931,
+     "pose_mm": 34.393,
+     "size": 1.123
+    }
+   },
+   "reference_g": [
+    7.733,
+    8.022,
+    6.129
+   ]
+  },
+  "1e28-0024-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 3.178,
+     "slide": 577.289,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 3.112,
+     "slide": 481.169,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 3.289,
+     "slide": 746.621,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 3.423,
+     "slide": 543.262,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.985,
+     "slide": 377.6,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 479.455,
+     "pose_mm": 68.964,
+     "size": 0.985
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 443.899,
+     "pose_mm": 67.645,
+     "size": 0.987
+    },
+    "instanthmr-nano": {
+     "motion_mm": 511.226,
+     "pose_mm": 90.536,
+     "size": 0.982
+    },
+    "instanthmr-small": {
+     "motion_mm": 469.091,
+     "pose_mm": 71.445,
+     "size": 0.981
+    },
+    "nlf-l": {
+     "motion_mm": 251.663,
+     "pose_mm": 45.41,
+     "size": 1.065
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0026-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.184,
+     "slide": 491.612,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.104,
+     "slide": 427.258,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.214,
+     "slide": 672.406,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.228,
+     "slide": 540.584,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.356,
+     "slide": 353.462,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 405.193,
+     "pose_mm": 48.6,
+     "size": 0.993
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 402.52,
+     "pose_mm": 48.488,
+     "size": 0.996
+    },
+    "instanthmr-nano": {
+     "motion_mm": 399.818,
+     "pose_mm": 52.478,
+     "size": 0.998
+    },
+    "instanthmr-small": {
+     "motion_mm": 352.624,
+     "pose_mm": 48.892,
+     "size": 0.994
+    },
+    "nlf-l": {
+     "motion_mm": 214.033,
+     "pose_mm": 42.324,
+     "size": 1.068
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0028-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.879,
+     "slide": 308.514,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.831,
+     "slide": 284.216,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 3.335,
+     "slide": 573.102,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 3.431,
+     "slide": 509.274,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.29,
+     "slide": 194.05,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 374.682,
+     "pose_mm": 64.521,
+     "size": 0.971
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 383.739,
+     "pose_mm": 61.103,
+     "size": 0.974
+    },
+    "instanthmr-nano": {
+     "motion_mm": 519.18,
+     "pose_mm": 75.694,
+     "size": 0.98
+    },
+    "instanthmr-small": {
+     "motion_mm": 664.125,
+     "pose_mm": 64.194,
+     "size": 0.977
+    },
+    "nlf-l": {
+     "motion_mm": 272.844,
+     "pose_mm": 36.76,
+     "size": 1.054
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0031-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.833,
+     "slide": 515.469,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.926,
+     "slide": 420.01,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.275,
+     "slide": 583.767,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.105,
+     "slide": 391.881,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.977,
+     "slide": 662.991,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 165.96,
+     "pose_mm": 45.41,
+     "size": 1.018
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 134.594,
+     "pose_mm": 43.058,
+     "size": 1.017
+    },
+    "instanthmr-nano": {
+     "motion_mm": 258.537,
+     "pose_mm": 47.263,
+     "size": 1.017
+    },
+    "instanthmr-small": {
+     "motion_mm": 235.998,
+     "pose_mm": 46.236,
+     "size": 1.022
+    },
+    "nlf-l": {
+     "motion_mm": 340.612,
+     "pose_mm": 38.2,
+     "size": 1.1
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0032-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.391,
+     "slide": 446.788,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.405,
+     "slide": 472.46,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.269,
+     "slide": 980.962,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.288,
+     "slide": 721.681,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.283,
+     "slide": 348.665,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 312.102,
+     "pose_mm": 37.537,
+     "size": 1.018
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 363.509,
+     "pose_mm": 39.947,
+     "size": 1.016
+    },
+    "instanthmr-nano": {
+     "motion_mm": 440.08,
+     "pose_mm": 41.931,
+     "size": 1.011
+    },
+    "instanthmr-small": {
+     "motion_mm": 364.401,
+     "pose_mm": 39.571,
+     "size": 1.02
+    },
+    "nlf-l": {
+     "motion_mm": 279.914,
+     "pose_mm": 40.254,
+     "size": 1.064
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0038-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.509,
+     "slide": 322.624,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.385,
+     "slide": 312.353,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.847,
+     "slide": 435.539,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.778,
+     "slide": 329.801,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 2.419,
+     "slide": 379.395,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 263.098,
+     "pose_mm": 48.623,
+     "size": 0.987
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 253.956,
+     "pose_mm": 47.319,
+     "size": 0.984
+    },
+    "instanthmr-nano": {
+     "motion_mm": 257.082,
+     "pose_mm": 63.783,
+     "size": 0.967
+    },
+    "instanthmr-small": {
+     "motion_mm": 224.587,
+     "pose_mm": 52.882,
+     "size": 0.981
+    },
+    "nlf-l": {
+     "motion_mm": 383.374,
+     "pose_mm": 45.955,
+     "size": 1.06
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0042-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.217,
+     "slide": 644.113,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.207,
+     "slide": 594.559,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.4,
+     "slide": 625.669,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.47,
+     "slide": 579.298,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 0.566,
+     "slide": 259.185,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 342.047,
+     "pose_mm": 55.199,
+     "size": 1.002
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 336.705,
+     "pose_mm": 51.843,
+     "size": 1.001
+    },
+    "instanthmr-nano": {
+     "motion_mm": 312.552,
+     "pose_mm": 64.855,
+     "size": 0.989
+    },
+    "instanthmr-small": {
+     "motion_mm": 351.684,
+     "pose_mm": 55.913,
+     "size": 1.0
+    },
+    "nlf-l": {
+     "motion_mm": 259.499,
+     "pose_mm": 36.664,
+     "size": 1.079
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0046-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.104,
+     "slide": 553.297,
+     "fall": 73.627,
+     "g": [
+      2.587
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.006,
+     "slide": 735.549,
+     "fall": 55.167,
+     "g": [
+      4.398
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.66,
+     "slide": 542.465,
+     "fall": 155.812,
+     "g": [
+      -5.475
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.439,
+     "slide": 840.913,
+     "fall": 27.113,
+     "g": [
+      7.15
+     ]
+    },
+    "nlf-l": {
+     "stretch": 3.994,
+     "slide": 499.531,
+     "fall": 46.528,
+     "g": [
+      5.246
+     ]
+    }
+   },
+   "flights": [
+    [
+     126,
+     136
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 307.72,
+     "pose_mm": 45.557,
+     "size": 1.02
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 303.904,
+     "pose_mm": 44.338,
+     "size": 1.02
+    },
+    "instanthmr-nano": {
+     "motion_mm": 480.946,
+     "pose_mm": 49.859,
+     "size": 1.01
+    },
+    "instanthmr-small": {
+     "motion_mm": 381.552,
+     "pose_mm": 47.415,
+     "size": 1.022
+    },
+    "nlf-l": {
+     "motion_mm": 492.288,
+     "pose_mm": 37.49,
+     "size": 1.115
+    }
+   },
+   "reference_g": [
+    4.323
+   ]
+  },
+  "1e28-0048-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.083,
+     "slide": 698.516,
+     "fall": 5.876,
+     "g": [
+      10.386
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.161,
+     "slide": 865.491,
+     "fall": 3.644,
+     "g": [
+      10.168
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.352,
+     "slide": 1151.035,
+     "fall": 26.765,
+     "g": [
+      12.436
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.271,
+     "slide": 767.199,
+     "fall": 18.769,
+     "g": [
+      7.969
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.203,
+     "slide": 452.576,
+     "fall": 7.994,
+     "g": [
+      10.594
+     ]
+    }
+   },
+   "flights": [
+    [
+     8,
+     19
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 261.188,
+     "pose_mm": 45.988,
+     "size": 1.026
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 267.288,
+     "pose_mm": 46.89,
+     "size": 1.026
+    },
+    "instanthmr-nano": {
+     "motion_mm": 354.749,
+     "pose_mm": 53.453,
+     "size": 1.02
+    },
+    "instanthmr-small": {
+     "motion_mm": 260.438,
+     "pose_mm": 50.172,
+     "size": 1.013
+    },
+    "nlf-l": {
+     "motion_mm": 229.829,
+     "pose_mm": 39.566,
+     "size": 1.085
+    }
+   },
+   "reference_g": [
+    10.69
+   ]
+  },
+  "1e28-0053-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.878,
+     "slide": 625.674,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.913,
+     "slide": 563.937,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.112,
+     "slide": 602.416,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.937,
+     "slide": 453.288,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.245,
+     "slide": 498.755,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 201.876,
+     "pose_mm": 61.912,
+     "size": 1.011
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 202.629,
+     "pose_mm": 61.559,
+     "size": 1.013
+    },
+    "instanthmr-nano": {
+     "motion_mm": 265.27,
+     "pose_mm": 64.621,
+     "size": 1.0
+    },
+    "instanthmr-small": {
+     "motion_mm": 229.364,
+     "pose_mm": 60.635,
+     "size": 1.004
+    },
+    "nlf-l": {
+     "motion_mm": 239.875,
+     "pose_mm": 41.963,
+     "size": 1.067
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0059-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.82,
+     "slide": 422.377,
+     "fall": 34.044,
+     "g": [
+      6.47
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.839,
+     "slide": 418.29,
+     "fall": 0.31,
+     "g": [
+      9.84
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.45,
+     "slide": 664.733,
+     "fall": 35.697,
+     "g": [
+      13.312
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.148,
+     "slide": 442.99,
+     "fall": 27.057,
+     "g": [
+      7.156
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.577,
+     "slide": 285.691,
+     "fall": 0.595,
+     "g": [
+      9.752
+     ]
+    }
+   },
+   "flights": [
+    [
+     283,
+     301
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 193.056,
+     "pose_mm": 38.707,
+     "size": 1.016
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 190.309,
+     "pose_mm": 38.817,
+     "size": 1.016
+    },
+    "instanthmr-nano": {
+     "motion_mm": 298.668,
+     "pose_mm": 49.171,
+     "size": 1.0
+    },
+    "instanthmr-small": {
+     "motion_mm": 228.235,
+     "pose_mm": 44.242,
+     "size": 1.017
+    },
+    "nlf-l": {
+     "motion_mm": 142.468,
+     "pose_mm": 34.686,
+     "size": 1.067
+    }
+   },
+   "reference_g": [
+    8.711
+   ]
+  },
+  "1e28-0065-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.809,
+     "slide": 489.866,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.865,
+     "slide": 538.854,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.849,
+     "slide": 890.904,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.91,
+     "slide": 841.52,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 3.629,
+     "slide": 662.029,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 263.155,
+     "pose_mm": 48.685,
+     "size": 1.012
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 278.311,
+     "pose_mm": 48.018,
+     "size": 1.013
+    },
+    "instanthmr-nano": {
+     "motion_mm": 397.873,
+     "pose_mm": 55.921,
+     "size": 1.0
+    },
+    "instanthmr-small": {
+     "motion_mm": 325.225,
+     "pose_mm": 50.392,
+     "size": 1.004
+    },
+    "nlf-l": {
+     "motion_mm": 463.089,
+     "pose_mm": 39.856,
+     "size": 1.097
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0066-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.383,
+     "slide": 178.34,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.233,
+     "slide": 776.185,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.515,
+     "slide": 479.965,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.333,
+     "slide": 610.71,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.749,
+     "slide": 93.26,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 323.859,
+     "pose_mm": 50.131,
+     "size": 1.005
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 363.054,
+     "pose_mm": 48.342,
+     "size": 1.006
+    },
+    "instanthmr-nano": {
+     "motion_mm": 470.618,
+     "pose_mm": 61.126,
+     "size": 0.989
+    },
+    "instanthmr-small": {
+     "motion_mm": 318.167,
+     "pose_mm": 53.19,
+     "size": 0.988
+    },
+    "nlf-l": {
+     "motion_mm": 362.985,
+     "pose_mm": 48.926,
+     "size": 1.071
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0068-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.62,
+     "slide": 591.326,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.689,
+     "slide": 373.233,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.989,
+     "slide": 731.543,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.76,
+     "slide": 457.027,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 3.103,
+     "slide": 945.677,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 158.012,
+     "pose_mm": 39.305,
+     "size": 1.015
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 171.86,
+     "pose_mm": 38.154,
+     "size": 1.013
+    },
+    "instanthmr-nano": {
+     "motion_mm": 336.491,
+     "pose_mm": 43.223,
+     "size": 1.02
+    },
+    "instanthmr-small": {
+     "motion_mm": 204.491,
+     "pose_mm": 40.816,
+     "size": 1.016
+    },
+    "nlf-l": {
+     "motion_mm": 422.515,
+     "pose_mm": 37.733,
+     "size": 1.079
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0069-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.273,
+     "slide": 468.607,
+     "fall": 26.903,
+     "g": [
+      6.823,
+      7.518
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.192,
+     "slide": 698.767,
+     "fall": 40.604,
+     "g": [
+      4.128,
+      7.525
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.623,
+     "slide": 839.512,
+     "fall": 62.705,
+     "g": [
+      -4.57,
+      11.888
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.538,
+     "slide": 783.844,
+     "fall": 18.652,
+     "g": [
+      5.749,
+      10.212
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.142,
+     "slide": 520.747,
+     "fall": 39.588,
+     "g": [
+      3.321,
+      8.531
+     ]
+    }
+   },
+   "flights": [
+    [
+     138,
+     152
+    ],
+    [
+     184,
+     200
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 258.705,
+     "pose_mm": 43.486,
+     "size": 1.002
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 278.828,
+     "pose_mm": 41.718,
+     "size": 1.004
+    },
+    "instanthmr-nano": {
+     "motion_mm": 286.268,
+     "pose_mm": 47.341,
+     "size": 1.013
+    },
+    "instanthmr-small": {
+     "motion_mm": 319.634,
+     "pose_mm": 45.902,
+     "size": 0.999
+    },
+    "nlf-l": {
+     "motion_mm": 213.841,
+     "pose_mm": 39.266,
+     "size": 1.065
+    }
+   },
+   "reference_g": [
+    3.591,
+    7.561
+   ]
+  },
+  "1e28-0070-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.0,
+     "slide": 601.187,
+     "fall": 19.525,
+     "g": [
+      11.725
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.028,
+     "slide": 427.864,
+     "fall": 2.603,
+     "g": [
+      10.065
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.402,
+     "slide": 679.575,
+     "fall": 5.846,
+     "g": [
+      9.236
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 1.951,
+     "slide": 930.878,
+     "fall": 31.415,
+     "g": [
+      12.892
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.883,
+     "slide": 1713.71,
+     "fall": 18.47,
+     "g": [
+      11.622
+     ]
+    }
+   },
+   "flights": [
+    [
+     39,
+     54
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 175.901,
+     "pose_mm": 46.335,
+     "size": 1.012
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 154.604,
+     "pose_mm": 47.459,
+     "size": 1.016
+    },
+    "instanthmr-nano": {
+     "motion_mm": 237.698,
+     "pose_mm": 56.699,
+     "size": 1.003
+    },
+    "instanthmr-small": {
+     "motion_mm": 186.698,
+     "pose_mm": 48.942,
+     "size": 0.999
+    },
+    "nlf-l": {
+     "motion_mm": 263.109,
+     "pose_mm": 38.02,
+     "size": 1.071
+    }
+   },
+   "reference_g": [
+    10.719
+   ]
+  },
+  "1e28-0079-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.23,
+     "slide": 717.716,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.257,
+     "slide": 632.598,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.711,
+     "slide": 1003.277,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.254,
+     "slide": 528.268,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.311,
+     "slide": 693.634,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 277.15,
+     "pose_mm": 45.92,
+     "size": 1.003
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 282.042,
+     "pose_mm": 44.601,
+     "size": 1.002
+    },
+    "instanthmr-nano": {
+     "motion_mm": 381.678,
+     "pose_mm": 61.028,
+     "size": 1.003
+    },
+    "instanthmr-small": {
+     "motion_mm": 368.226,
+     "pose_mm": 47.387,
+     "size": 0.995
+    },
+    "nlf-l": {
+     "motion_mm": 275.926,
+     "pose_mm": 39.275,
+     "size": 1.069
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0080-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.476,
+     "slide": 417.414,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.557,
+     "slide": 364.374,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.603,
+     "slide": 600.97,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.396,
+     "slide": 481.985,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 0.737,
+     "slide": 324.36,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 114.061,
+     "pose_mm": 38.911,
+     "size": 1.028
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 114.908,
+     "pose_mm": 40.148,
+     "size": 1.028
+    },
+    "instanthmr-nano": {
+     "motion_mm": 227.75,
+     "pose_mm": 41.208,
+     "size": 1.024
+    },
+    "instanthmr-small": {
+     "motion_mm": 193.83,
+     "pose_mm": 39.35,
+     "size": 1.017
+    },
+    "nlf-l": {
+     "motion_mm": 117.232,
+     "pose_mm": 33.983,
+     "size": 1.071
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0081-right": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.885,
+     "slide": 443.189,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.856,
+     "slide": 385.501,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.957,
+     "slide": 764.083,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.891,
+     "slide": 535.627,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.261,
+     "slide": 311.027,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 251.45,
+     "pose_mm": 46.613,
+     "size": 1.046
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 224.829,
+     "pose_mm": 45.263,
+     "size": 1.048
+    },
+    "instanthmr-nano": {
+     "motion_mm": 476.843,
+     "pose_mm": 62.653,
+     "size": 1.052
+    },
+    "instanthmr-small": {
+     "motion_mm": 325.743,
+     "pose_mm": 53.068,
+     "size": 1.045
+    },
+    "nlf-l": {
+     "motion_mm": 128.227,
+     "pose_mm": 34.398,
+     "size": 1.111
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0086-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.931,
+     "slide": 795.019,
+     "fall": 40.658,
+     "g": [
+      5.821
+     ]
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.879,
+     "slide": 982.003,
+     "fall": 5.137,
+     "g": [
+      9.306
+     ]
+    },
+    "instanthmr-nano": {
+     "stretch": 2.139,
+     "slide": 590.322,
+     "fall": 66.328,
+     "g": [
+      3.303
+     ]
+    },
+    "instanthmr-small": {
+     "stretch": 2.271,
+     "slide": 955.463,
+     "fall": 95.359,
+     "g": [
+      0.455
+     ]
+    },
+    "nlf-l": {
+     "stretch": 1.107,
+     "slide": 555.377,
+     "fall": 7.174,
+     "g": [
+      9.106
+     ]
+    }
+   },
+   "flights": [
+    [
+     110,
+     120
+    ]
+   ],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 291.405,
+     "pose_mm": 42.506,
+     "size": 1.019
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 276.01,
+     "pose_mm": 38.874,
+     "size": 1.02
+    },
+    "instanthmr-nano": {
+     "motion_mm": 535.027,
+     "pose_mm": 46.979,
+     "size": 1.004
+    },
+    "instanthmr-small": {
+     "motion_mm": 341.235,
+     "pose_mm": 42.438,
+     "size": 1.022
+    },
+    "nlf-l": {
+     "motion_mm": 207.678,
+     "pose_mm": 42.33,
+     "size": 1.089
+    }
+   },
+   "reference_g": [
+    8.648
+   ]
+  },
+  "1e28-0088-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 2.404,
+     "slide": 683.02,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 2.417,
+     "slide": 726.295,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 2.394,
+     "slide": 1037.935,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 2.509,
+     "slide": 720.593,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.485,
+     "slide": 533.446,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 331.109,
+     "pose_mm": 115.076,
+     "size": 0.977
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 328.276,
+     "pose_mm": 112.03,
+     "size": 0.976
+    },
+    "instanthmr-nano": {
+     "motion_mm": 513.773,
+     "pose_mm": 144.077,
+     "size": 0.961
+    },
+    "instanthmr-small": {
+     "motion_mm": 313.277,
+     "pose_mm": 119.489,
+     "size": 0.983
+    },
+    "nlf-l": {
+     "motion_mm": 276.469,
+     "pose_mm": 50.305,
+     "size": 1.067
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0091-left": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.845,
+     "slide": 378.022,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.891,
+     "slide": 438.966,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.537,
+     "slide": 571.09,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.547,
+     "slide": 447.382,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.896,
+     "slide": 799.274,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 145.639,
+     "pose_mm": 44.303,
+     "size": 1.014
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 179.727,
+     "pose_mm": 47.079,
+     "size": 1.012
+    },
+    "instanthmr-nano": {
+     "motion_mm": 181.454,
+     "pose_mm": 54.013,
+     "size": 1.017
+    },
+    "instanthmr-small": {
+     "motion_mm": 169.2,
+     "pose_mm": 46.908,
+     "size": 1.016
+    },
+    "nlf-l": {
+     "motion_mm": 249.998,
+     "pose_mm": 42.874,
+     "size": 1.112
+    }
+   },
+   "reference_g": []
+  },
+  "1e28-0093-mid": {
+   "scores": {
+    "instanthmr-medium": {
+     "stretch": 1.883,
+     "slide": 654.178,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-medium-fit": {
+     "stretch": 1.866,
+     "slide": 560.012,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-nano": {
+     "stretch": 1.736,
+     "slide": 819.208,
+     "fall": NaN,
+     "g": []
+    },
+    "instanthmr-small": {
+     "stretch": 1.988,
+     "slide": 769.995,
+     "fall": NaN,
+     "g": []
+    },
+    "nlf-l": {
+     "stretch": 1.073,
+     "slide": 331.992,
+     "fall": NaN,
+     "g": []
+    }
+   },
+   "flights": [],
+   "errors": {
+    "instanthmr-medium": {
+     "motion_mm": 260.286,
+     "pose_mm": 44.763,
+     "size": 1.021
+    },
+    "instanthmr-medium-fit": {
+     "motion_mm": 244.8,
+     "pose_mm": 44.184,
+     "size": 1.021
+    },
+    "instanthmr-nano": {
+     "motion_mm": 271.489,
+     "pose_mm": 45.719,
+     "size": 1.013
+    },
+    "instanthmr-small": {
+     "motion_mm": 254.069,
+     "pose_mm": 45.871,
+     "size": 1.012
+    },
+    "nlf-l": {
+     "motion_mm": 143.036,
+     "pose_mm": 39.807,
+     "size": 1.077
+    }
+   },
+   "reference_g": []
+  }
+ }
+}

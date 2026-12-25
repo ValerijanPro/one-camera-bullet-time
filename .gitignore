@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+third_party/
+cache/
+data/ASPset-510/
+out/
+CLAUDE.md

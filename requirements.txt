@@ -1,0 +1,9 @@
+# PyTorch first, from the index that fits your GPU: see README.md
+numpy
+scipy
+opencv-python
+onnx
+huggingface_hub
+rfdetr>=1.6
+onnxruntime-gpu[cuda,cudnn]==1.26.* ; platform_system != "Darwin"
+onnxruntime==1.26.* ; platform_system == "Darwin"

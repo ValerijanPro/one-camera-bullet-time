@@ -1,0 +1,8 @@
+[
+ {"name": "hiphop", "title": "Hip-hop: Throw a Fit", "file": "hiphop.webm", "url": "https://www.youtube.com/watch?v=mBJkKA4JsaU", "page": "https://www.youtube.com/watch?v=mBJkKA4JsaU",
+  "licence": "CC BY 4.0", "credit": "TAPAHA THE DANCE SPACE, choreography by NINO, CC BY", "span": [24.0, 32.0], "steady": true, "clock": "assumed", "moment": 26.85},
+ {"name": "jerusalema", "title": "Jerusalema dance challenge", "file": "jerusalema.mp4", "url": "https://www.youtube.com/watch?v=B__WpUA7Zm8", "page": "https://www.youtube.com/watch?v=B__WpUA7Zm8",
+  "licence": "CC BY 4.0", "credit": "Latinoswing danse et sport, CC BY", "span": [462.5, 471.0], "clock": "assumed", "moment": 468.8},
+ {"name": "dunk", "title": "Basketball: dunk", "file": "2288.mp4", "url": "https://assets.mixkit.co/videos/2288/2288-1080.mp4", "page": "https://mixkit.co/free-stock-video/man-playing-basketball-2288/",
+  "licence": "Mixkit Stock Video Free License", "credit": "Mixkit, Stock Video Free License", "span": [6.5, 15.5], "clock": "gravity", "moment": 11.6, "width": 1600, "crf": 25}
+]

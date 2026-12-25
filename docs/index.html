@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-Camera Bullet Time</title>
+<meta name="description" content="An ordinary video from one camera, turned into a 3D athlete you can walk around.">
+<meta property="og:title" content="One-Camera Bullet Time">
+<meta property="og:description" content="An ordinary video from one camera, turned into a 3D athlete you can walk around. Drag to step out of the camera.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://valerijanpro.github.io/one-camera-bullet-time/">
+<meta property="og:image" content="https://valerijanpro.github.io/one-camera-bullet-time/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0f0d'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23fff1b8' stroke-width='2.5' stroke-dasharray='42 15'/><circle cx='16' cy='16' r='3' fill='%23fff1b8'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <div id="stage" aria-label="3D view. Drag to walk around the athlete."></div>
+  <video id="video" muted playsinline preload="auto" aria-hidden="true"></video>
+
+  <header>
+    <h1>One-Camera Bullet Time</h1>
+    <p id="title"></p>
+    <a id="source" target="_blank" rel="noopener" hidden></a>
+  </header>
+
+  <section id="panel" aria-label="Measurements">
+    <p class="key"><span class="l">Left</span><span class="r">Right</span></p>
+    <div class="charts"></div>
+    <p class="fall" hidden></p>
+    <p class="error" hidden><b></b> mm mean joint error against a three-camera reference, hips aligned</p>
+  </section>
+
+  <ul id="models" aria-label="Models" hidden></ul>
+  <nav id="clips" aria-label="Clips"></nav>
+  <div id="hint">Drag to step out of the camera</div>
+
+  <div id="dock">
+    <div id="timeline"><canvas></canvas><span class="time"></span></div>
+    <div class="row">
+      <button id="bullet" class="main" title="B">Bullet time</button>
+      <button id="play" title="Space">Play</button>
+      <button id="speed" title="Playback speed">1×</button>
+      <button id="home" title="H">Original view</button>
+      <span class="gap"></span>
+      <button id="t-body" class="toggle">Body</button>
+      <button id="t-paint" class="toggle" title="P. The video, thrown back onto the body from where the camera stood">This frame</button>
+      <button id="t-memory" class="toggle" title="M. Skin that is hidden now but was seen at another moment of the clip">Rest of the clip</button>
+      <button id="t-ghosts" class="toggle" title="G">Ghosts</button>
+      <button id="t-trails" class="toggle">Trails</button>
+      <button id="t-gravity" class="toggle" title="C. Centre of mass, plumb line, and the parabola that a falling body must follow">Gravity</button>
+      <button id="t-skeleton" class="toggle" title="S">Skeleton</button>
+      <button id="t-rivals" class="toggle" title="D. Other models on the same video, frame by frame, unsmoothed">Compare models</button>
+      <button id="t-reference" class="toggle ref" title="R">Reference</button>
+    </div>
+  </div>
+  <div id="loading">Loading</div>
+</main>
+<noscript>This demo needs JavaScript and WebGL 2.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
