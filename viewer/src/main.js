@@ -53,8 +53,9 @@ let S = null, rigData = null, index = null, busy = false;
 function lines(material, colorArray) { const g = new LineSegmentsGeometry(); const l = new LineSegments2(g, material); l.frustumCulled = false; l.userData.colors = colorArray; return l; }
 const lineMaterial = (o) => new LineMaterial({ linewidth: 3, transparent: true, depthTest: true, ...o });
 
+const poster = (name) => { $('loading').style.backgroundImage = `url("${BASE}/${name}/poster.jpg")`; };
 async function openClip(name) {
-  busy = true; $('loading').hidden = false;
+  busy = true; poster(name); $('loading').hidden = false; picture.frame = -1;
   const clip = await loadClip(BASE, name);
   const texLoader = new THREE.TextureLoader();
   const plate = await texLoader.loadAsync(`${clip.url}/plate.jpg`);
@@ -213,7 +214,7 @@ function draw() {
   const off = rig.off, r = Math.max(state.reveal, off), frame = state.shown, scanning = state.scan !== null;
   S.bones.uFrame.value = frame;
   S.body.visible = show.body && (r > 0.001 || scanning);
-  S.look.uPaint.value = show.paint ? 1 : 0; S.look.uMemory.value = show.memory ? 1 : 0;
+  S.look.uPaint.value = show.paint ? picture.weight : 0; S.look.uMemory.value = show.memory ? 1 : 0;
   S.look.uScanOn.value = scanning ? 1 : 0; S.look.uScan.value = state.scan ?? 0;
   S.cove.material.uniforms.uEmpty.value = show.body ? smooth(0, 0.25, r) : 0;
   S.cove.material.uniforms.uDim.value = 1 - 0.62 * smooth(0.1, 1, r);
@@ -268,7 +269,7 @@ export function sequence(clip) {
   } };
 }
 
-function startSequence() { rig.reset(); state.director = { t: 0, seq: sequence(S.clip) }; state.playing = false; video.pause(); buttons(); }
+function startSequence() { rig.reset(); state.director = { t: 0, held: 0, seq: sequence(S.clip) }; state.playing = false; video.pause(); buttons(); }
 function stopSequence() { if (!state.director) return; state.director = null; state.scan = null; state.reveal = 0; buttons(); }
 
 // ---------------------------------------------------------------- video and time
@@ -282,6 +283,17 @@ function seekVideo(frame) {                                                // la
 }
 video.addEventListener('seeked', () => { seeking = false; if (wanted !== null) seekVideo(wanted); });
 
+// Which frame the picture really shows. On a slow connection the video lags behind the body; painting the wrong frame onto it would dress
+// it in the wall, so until the right one is there the body wears the colours it remembers from the rest of the clip.
+const picture = { frame: -1, weight: 1 }, FRAME_CALLBACK = 'requestVideoFrameCallback' in video;
+if (FRAME_CALLBACK && !RECORD) { const watch = (_, m) => { if (S) picture.frame = Math.round(m.mediaTime * S.clip.fps); video.requestVideoFrameCallback(watch); }; video.requestVideoFrameCallback(watch); }
+function follow(dt) {
+  if (RECORD) return;
+  if (!FRAME_CALLBACK) picture.frame = video.seeking || video.readyState < 2 ? -1 : video.currentTime * S.clip.fps - 0.5;
+  const off = Math.abs(picture.frame - state.shown);
+  if (off > 3.5) picture.weight = 0; else if (picture.weight > 0 || off < 1.6) picture.weight = Math.min(picture.weight + 4 * dt, 1);
+}
+
 function setPlaying(p) {
   state.playing = p;
   if (p) { if (state.frame >= S.clip.frames - 2) state.frame = 0; video.currentTime = (state.frame + 0.5) / S.clip.fps; video.playbackRate = Math.max(state.speed, 0.0625); video.play().catch(() => {}); }
@@ -293,13 +305,14 @@ function step(dt) {
   if (!S || busy) return;
   const d = state.director;
   if (d) {
-    d.t += dt;
-    if (d.t > d.seq.total) { d.t = 0; }
+    const late = !RECORD && d.held < 4 && d.seq.at(d.t).phase !== 'orbit' && d.seq.at(d.t).phase !== 'back' && Math.abs(picture.frame - state.frame) > 5;
+    if (late && d.t > 0) d.held += dt; else d.t += dt;                     // the video is still on its way: wait, but not for ever
+    if (d.t > d.seq.total) { d.t = 0; d.held = 0; }
     const o = d.seq.at(d.t);
     state.frame = state.shown = o.frame; state.reveal = o.reveal; state.scan = o.scan; rig.az = o.az; rig.el = o.el; rig.zoom = 1;
     if (o.phase === 'video') {                                             // real time: let the video run and follow it
       if (video.paused && !RECORD) { video.currentTime = (o.frame + 0.5) / S.clip.fps; video.playbackRate = 1; video.play().catch(() => {}); }
-      if (!video.paused) { const lag = o.frame - video.currentTime * S.clip.fps; if (Math.abs(lag) > 8) video.currentTime = (o.frame + 0.5) / S.clip.fps; }
+      if (!video.paused) { const lag = o.frame - video.currentTime * S.clip.fps; if (Math.abs(lag) > 8 && !video.seeking && video.readyState > 2) video.currentTime = (o.frame + 0.5) / S.clip.fps; }
     } else if (!video.paused) { video.pause(); seekVideo(o.frame); } else if (!RECORD) seekVideo(o.frame);
     rig.apply(state.shown);
   } else {
@@ -311,7 +324,7 @@ function step(dt) {
     state.shown = rig.off < 0.02 ? Math.round(state.frame) : state.frame;
     rig.update(dt, state.shown, state.dragging);
   }
-  draw();
+  follow(dt); draw();
 }
 
 // ---------------------------------------------------------------- interface
@@ -357,7 +370,10 @@ function resize() {
 new ResizeObserver(resize).observe($('stage'));
 
 async function main() {
-  [index, rigData] = await Promise.all([loadIndex(BASE), loadRig(BASE)]);
+  const bones = loadRig(BASE);
+  index = await loadIndex(BASE);
+  poster(query.get('clip') || index.clips[0].name);
+  rigData = await bones;
   for (const c of index.clips) {
     const b = document.createElement('button');
     b.dataset.name = c.name; b.innerHTML = `<img src="${BASE}/${c.name}/poster.jpg" alt=""><span></span>`; b.querySelector('span').textContent = c.title.split(':')[0]; b.title = c.title;

@@ -167,7 +167,7 @@ original to 0.02 mm.
 |---|---|
 | [`bullettime/`](bullettime/) | video to motion: estimator, rig, path solver, gravity, colours, export, command line |
 | [`viewer/`](viewer/) | the browser viewer, about 800 lines on top of three.js (`npm install && npm run build`) |
-| [`docs/`](docs/) | the live demo with three packed clips, 25 MB in total |
+| [`docs/`](docs/) | the live demo with three packed clips, 20 MB in total |
 | [`eval/`](eval/) | protocols, metrics, results, including the one that failed |
 | [`tests/`](tests/) | `pip install -r requirements-dev.txt && pytest` |
 
