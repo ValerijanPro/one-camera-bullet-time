@@ -55,8 +55,8 @@ The bodies are plain on purpose: this measures a handshake and does not make pic
 [![The same dance as three skeletons. From the original camera they coincide; from the side they come apart](docs/media/compare.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=idol)
 
 InstantHMR, SAM 3D Body and NLF on the same video. Seen from the camera they lie on top of each other. **Walk around, and the raised hand is in three
-places, up to 49 cm apart.** In the flip and the dances, two models typically differ by 1 to 4 cm across the picture and by 4 to 17 cm in depth
-(medians over all joints). That is why overlays on the video say so little about a 3D model. One reason is size: a body that is made 10 % too large
+places, up to 49 cm apart.** In the two dances, two models typically differ by 1 to 4 cm across the picture and by 4 to 17 cm in depth
+(medians over all joints); upside down in the flip, by 2 to 5 cm and by 16 to 39 cm. That is why overlays on the video say so little about a 3D model. One reason is size: a body that is made 10 % too large
 has to stand 10 % further away to fill the same pixels. *Compare models* in the demo shows it.
 
 Who is right, one camera cannot tell, so here are three. Raw output, frame by frame, on 30 videos of an athlete that was not used for any decision, against a three-camera reference:
