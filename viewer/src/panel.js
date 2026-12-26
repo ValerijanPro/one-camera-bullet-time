@@ -8,14 +8,20 @@ const CHARTS = [
 ];
 
 export class Panel {
-  constructor(el, timeline, opts) {
-    this.o = opts; this.el = el; this.rows = [];
-    for (const c of CHARTS) {
-      const d = document.createElement('div'); d.className = 'chart';
+  // clip.charts replaces the default ones; `one`: a single line for both people, in the colour of the ruler
+  build(charts) {
+    if (this.charts === charts) return;
+    this.charts = charts; this.rows = []; const box = this.el.querySelector('.charts'); box.replaceChildren();
+    for (const c of charts) {
+      const d = document.createElement('div'); d.className = `chart${c.one ? ' one' : ''}`;
       d.innerHTML = `<div class="head"><span>${c.label}</span><span class="val"><b class="l"></b><b class="r"></b><i>${c.unit}</i></span></div><canvas></canvas>`;
-      el.querySelector('.charts').appendChild(d);
+      box.appendChild(d);
       this.rows.push({ c, canvas: d.querySelector('canvas'), l: d.querySelector('.l'), r: d.querySelector('.r') });
     }
+  }
+
+  constructor(el, timeline, opts) {
+    this.o = opts; this.el = el; this.rows = [];
     this.error = el.querySelector('.error'); this.fall = el.querySelector('.fall'); this.timeline = timeline; this.tl = timeline.querySelector('canvas'); this.time = timeline.querySelector('.time');
     let down = false; const seek = (e) => { const b = this.tl.getBoundingClientRect(); this.o.onSeek(Math.min(Math.max((e.clientX - b.left) / b.width, 0), 1) * (this.clip.frames - 1)); };
     this.tl.addEventListener('pointerdown', (e) => { down = true; this.tl.setPointerCapture(e.pointerId); seek(e); });
@@ -24,7 +30,9 @@ export class Panel {
   }
 
   setClip(clip) {
-    this.clip = clip; this.error.hidden = !clip.error_mm; this.rows.forEach((r) => { r.canvas.parentElement.hidden = clip.clock === 'unknown' && r.c.unit === 'km/h'; }); this.draw();
+    this.clip = clip; this.build(clip.charts || CHARTS); this.lastFrame = -1;
+    ['l', 'r'].forEach((k, i) => { this.el.querySelector(`.key .${k}`).textContent = clip.people ? clip.people[i] : ['Left', 'Right'][i]; });
+    this.error.hidden = !clip.error_mm; this.rows.forEach((r) => { r.canvas.parentElement.hidden = clip.clock === 'unknown' && r.c.unit === 'km/h'; }); this.draw();
   }
   resize() { if (this.clip) this.draw(); }
 
@@ -38,11 +46,11 @@ export class Panel {
   draw() {                                                                 // the static part; the playhead is a CSS element
     for (const row of this.rows) {
       const p = Panel.fit(row.canvas); if (!p) continue;
-      const { g, w, h } = p, s = ['left', 'right'].map((x) => this.clip.series[`${x}_${row.c.key}`]);
-      const lo = row.c.min ?? 0, hi = row.c.max ?? Math.max(10, ...s[0], ...s[1]) * 1.06;
+      const { g, w, h } = p, s = row.c.one ? [this.clip.series[row.c.key]] : ['left', 'right'].map((x) => this.clip.series[`${x}_${row.c.key}`]);
+      const lo = row.c.min ?? 0, hi = row.c.max ?? Math.max(10, ...s.flat()) * 1.06;
       g.strokeStyle = '#2b3430'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke();
       s.forEach((v, k) => {
-        g.strokeStyle = css(k ? this.o.right : this.o.left); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+        g.strokeStyle = row.c.one ? '#ffd479' : css(k ? this.o.right : this.o.left); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
         v.forEach((y, i) => { const X = i / (v.length - 1) * w, Y = h - 2 - (Math.min(Math.max(y, lo), hi) - lo) / (hi - lo) * (h - 4); i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
         g.stroke();
       });
@@ -60,11 +68,11 @@ export class Panel {
   update(frame) {
     const c = this.clip, i = Math.round(Math.min(Math.max(frame, 0), c.frames - 1)), at = `${frame / (c.frames - 1) * 100}%`;
     if (i !== this.lastFrame || c !== this.lastClip) {
-      for (const r of this.rows) { r.l.textContent = c.series[`left_${r.c.key}`][i].toFixed(r.c.digits); r.r.textContent = c.series[`right_${r.c.key}`][i].toFixed(r.c.digits); }
+      for (const r of this.rows) if (r.c.one) r.l.textContent = c.series[r.c.key][i].toFixed(r.c.digits); else { r.l.textContent = c.series[`left_${r.c.key}`][i].toFixed(r.c.digits); r.r.textContent = c.series[`right_${r.c.key}`][i].toFixed(r.c.digits); }
       if (c.error_mm) this.error.querySelector('b').textContent = c.error_mm[i].toFixed(0);
       this.time.textContent = `${(i / c.fps).toFixed(2)} s`;
       const f = (c.flights || []).find((x) => i >= x.from && i < x.to);
-      const text = c.clock === 'gravity' ? `Filmed in slow motion, about <b>${c.slower.toFixed(0)}×</b>. Gravity set the clock, so the speeds are real`
+      const text = c.note ? c.note : c.clock === 'gravity' ? `Filmed in slow motion, about <b>${c.slower.toFixed(0)}×</b>. Gravity set the clock, so the speeds are real`
         : f ? `In the air ${f.seconds.toFixed(2)} s, falling at <b>${f.g.toFixed(1)} m/s²</b>`
           : c.clock === 'unknown' ? 'Playback speed unknown and nobody jumps, so no speeds are shown' : c.clock === 'assumed' ? 'Speeds assume that the video plays in real time' : '';
       this.fall.hidden = !text; this.fall.innerHTML = text;

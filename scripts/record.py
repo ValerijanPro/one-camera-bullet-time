@@ -1,7 +1,7 @@
 """Record the viewer's automatic sequence, frame-exact, for the README.
 
-    python scripts/record.py docs/media/hero.webp --clip hiphop --size 1440x810 --scale 1080 --fps 40 --bare
-    python scripts/record.py dance.mp4       --clip hiphop --size 1920x1080 --fps 60
+    python scripts/record.py docs/media/hero.webp --clip flip --size 1440x810 --scale 1080 --fps 40 --bare
+    python scripts/record.py dance.mp4       --clip flip --size 1920x1080 --fps 60
 """
 from __future__ import annotations
 

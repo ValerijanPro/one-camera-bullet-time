@@ -17,7 +17,10 @@ def body13(joints: np.ndarray) -> np.ndarray:
 
 def clock(track: Track, up: np.ndarray) -> tuple[float, tuple[int, int] | None]:
     """How many times slower than life the video runs, from its longest jump, and that jump. (1.0, None) if nobody jumps or the body
-    already falls about right. In a jump nothing touches the ground (hands count too) and the centre of mass draws a clean parabola."""
+    already falls about right. In a jump nothing touches the ground (hands count too) and the centre of mass draws a clean parabola.
+    Heights are read along the vertical of the picture: distance is what one camera sees worst, and mixed into the height through a
+    tilted ground it hides the parabola. A camera that looks up or down by 15 degrees costs 2 % of the clock."""
+    up = np.array([up[0], up[1], 0.0]) / np.hypot(up[0], up[1])
     P = steady_depth(body13(track.joints + track.trans[:, None]), track.fps, min(3.0, track.fps / 8))
     lowest = (P @ up).min(1)
     air = np.r_[False, lowest > np.percentile(lowest, 15) + 0.10, False]

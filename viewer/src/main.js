@@ -17,6 +17,7 @@ const BASE = query.get('data') || 'data';
 const GOLD = 0xffd479, RIVALS = [0xd95f93, 0x9085e9, 0x34ad9b, 0xd8d3c4];   // centre of mass; other models
 const LEFT = 0x4a97ea, RIGHT = 0xd98213, REFERENCE = 0x2bb487, SCAN = 0xfff1b8;
 const HANDS_FEET = [[62, LEFT], [41, RIGHT], [13, LEFT], [14, RIGHT]];     // MHR70: wrists, ankles
+const SUITS = [[[0.060, 0.082, 0.076], [0.36, 0.46, 0.42]], [[0.10, 0.17, 0.30], [0.42, 0.58, 0.82]], [[0.34, 0.17, 0.05], [0.90, 0.62, 0.34]]];   // cloth, lines: alone; two people
 const FINE = 4;                                                            // trail points per video frame
 const N_GHOSTS = 6, GHOST_STEP = 0.11;                                     // seconds between two ghosts
 
@@ -60,7 +61,7 @@ async function openClip(name) {
   const texLoader = new THREE.TextureLoader();
   const plate = await texLoader.loadAsync(`${clip.url}/plate.jpg`);
   plate.colorSpace = THREE.SRGBColorSpace;
-  const views = await texLoader.loadAsync(`${clip.url}/views.jpg`);
+  const views = clip.plain ? new THREE.Texture() : await texLoader.loadAsync(`${clip.url}/views.jpg`);   // a plain body has no pictures on it
   views.colorSpace = THREE.SRGBColorSpace; views.anisotropy = 4;
   video.src = `${clip.url}/video.mp4`; video.muted = true; video.loop = false; video.load();
   await new Promise((ok, bad) => { video.onloadeddata = ok; video.onerror = () => bad(new Error('video')); });
@@ -72,18 +73,31 @@ async function openClip(name) {
   const project = { uVideo: { value: videoTexture }, uK: { value: new THREE.Vector4(c.fx, c.fy, c.cx, c.cy) }, uSize: { value: new THREE.Vector2(c.width, c.height) } };
   const bones = { uBones: { value: boneTexture(clip) }, uFrame: { value: 0 } };
   const look = { uPaint: { value: 1 }, uMemory: { value: 1 }, uScan: { value: 0 }, uScanOn: { value: 0 }, uCentre: { value: centre }, uUp: { value: up }, uGround: { value: clip.ground.height },
-    uScanColor: { value: new THREE.Color(SCAN) }, uSeen: { value: seenTarget.texture }, uPlate: { value: plate }, uViews: { value: views } };
+    uSuit: { value: new THREE.Vector3() }, uSuitLine: { value: new THREE.Vector3() }, uScanColor: { value: new THREE.Color(SCAN) }, uSeen: { value: seenTarget.texture }, uPlate: { value: plate }, uViews: { value: views } };
   const geometry = bodyGeometry(rigData, clip);
   geometry.computeBoundingBox(); look.uTall = { value: geometry.boundingBox.max.y };
+
+  // a second person (bullettime/pair.py): same floor, same clock, a plain body
+  const second = clip.data.b_rest ? { frames: clip.frames, data: Object.fromEntries(['rest', 'bone_t', 'bone_q', 'bone_s'].map((k) => [k, clip.data[`b_${k}`]])) } : null;
+  const dress = (l, k) => { l.uSuit.value.set(...SUITS[k][0]); l.uSuitLine.value.set(...SUITS[k][1]); };
+  dress(look, second ? 1 : 0);
 
   const world = new THREE.Group(); world.matrixAutoUpdate = false; world.matrix.copy(W); scene.add(world);
   const local = new THREE.Group(); local.position.copy(centre); world.add(local);     // bones are stored around this point
   const body = new THREE.Mesh(geometry, bodyMaterial({ ...bones, ...project, ...look }));
   body.customDepthMaterial = shadowMaterial(bones); body.castShadow = body.receiveShadow = true; body.frustumCulled = false; local.add(body);
+  const bodies = [{ geometry, bones, mesh: body }];
+  if (second) {
+    const g2 = bodyGeometry(rigData, second), b2 = { uBones: { value: boneTexture(second) }, uFrame: bones.uFrame }; g2.computeBoundingBox();
+    const l2 = { ...look, uTall: { value: g2.boundingBox.max.y }, uMemory: { value: 0 }, uSuit: { value: new THREE.Vector3() }, uSuitLine: { value: new THREE.Vector3() } }; dress(l2, 2);
+    const m2 = new THREE.Mesh(g2, bodyMaterial({ ...b2, ...project, ...l2 }));
+    m2.customDepthMaterial = shadowMaterial(b2); m2.castShadow = m2.receiveShadow = true; m2.frustumCulled = false; local.add(m2);
+    bodies.push({ geometry: g2, bones: b2, mesh: m2 });
+  }
 
   // what the source camera sees: same mesh, original intrinsics, depth as colour
-  const seenScene = new THREE.Scene(), seenMesh = new THREE.Mesh(geometry, seenMaterial(bones));
-  seenMesh.position.copy(centre); seenMesh.frustumCulled = false; seenScene.add(seenMesh);
+  const seenScene = new THREE.Scene();
+  for (const b of bodies) { const m = new THREE.Mesh(b.geometry, seenMaterial(b.bones)); m.position.copy(centre); m.frustumCulled = false; seenScene.add(m); }
   const seenCam = new THREE.Camera(), n = 0.5, f = 200;
   seenCam.matrixAutoUpdate = false;
   seenCam.projectionMatrix.set(2 * c.fx / c.width, 0, 2 * c.cx / c.width - 1, 0, 0, -2 * c.fy / c.height, 1 - 2 * c.cy / c.height, 0,
@@ -91,24 +105,24 @@ async function openClip(name) {
   seenCam.projectionMatrixInverse.copy(seenCam.projectionMatrix).invert();
 
   const ghosts = [];
-  for (let i = 0; i < N_GHOSTS; i++) {
-    const g = new THREE.Mesh(geometry, ghostMaterial({ uBones: bones.uBones, uFrame: { value: 0 } }, new THREE.Color(0x7fb4ff).lerp(new THREE.Color(0xffd9a0), i / (N_GHOSTS - 1))));
-    g.frustumCulled = false; g.renderOrder = 2; ghosts.push(g); local.add(g);
+  for (const b of bodies) for (let i = 0; i < N_GHOSTS; i++) {
+    const g = new THREE.Mesh(b.geometry, ghostMaterial({ uBones: b.bones.uBones, uFrame: { value: 0 } }, new THREE.Color(0x7fb4ff).lerp(new THREE.Color(0xffd9a0), i / (N_GHOSTS - 1))));
+    g.frustumCulled = false; g.renderOrder = 2; g.userData.i = i; ghosts.push(g); local.add(g);
   }
 
   // joints in world space, frame by frame
   const toWorld = (a) => { const out = new Float32Array(a.length), v = new THREE.Vector3(); for (let i = 0; i < a.length; i += 3) { v.fromArray(a, i).applyMatrix4(W); v.toArray(out, i); } return out; };
-  const J = toWorld(clip.data.joints), nJ = clip.data.joints.shape[1];
+  const J = toWorld(clip.data.joints), nJ = clip.data.joints.shape[1], J2 = second ? toWorld(clip.data.b_joints) : null;
   const at = (t, j, v = new THREE.Vector3()) => v.fromArray(J, (t * nJ + j) * 3);
   const hips = [], half = Math.round(0.35 * clip.fps);
   for (let t = 0; t < clip.frames; t++) {
     const m = new THREE.Vector3(); let k = 0;
-    for (let q = Math.max(0, t - half); q <= Math.min(clip.frames - 1, t + half); q++, k++) m.add(at(q, 9)).add(at(q, 10));
-    hips.push(m.multiplyScalar(0.5 / k));
+    for (let q = Math.max(0, t - half); q <= Math.min(clip.frames - 1, t + half); q++, k++) for (const a of J2 ? [J, J2] : [J]) m.add(new THREE.Vector3().fromArray(a, (q * nJ + 9) * 3)).add(new THREE.Vector3().fromArray(a, (q * nJ + 10) * 3));
+    hips.push(m.multiplyScalar(0.5 / k / (J2 ? 2 : 1)));
   }
 
-  const trails = HANDS_FEET.map(([j, color]) => {
-    const curve = new THREE.CatmullRomCurve3(Array.from({ length: clip.frames }, (_, t) => at(t, j)));   // round between frames, exact on them
+  const trails = (J2 ? [[41, LEFT, J], [41, RIGHT, J2]] : HANDS_FEET).map(([j, color, of = J]) => {
+    const curve = new THREE.CatmullRomCurve3(Array.from({ length: clip.frames }, (_, t) => new THREE.Vector3().fromArray(of, (t * nJ + j) * 3)));   // round between frames, exact on them
     const pts = []; for (let i = 0; i <= (clip.frames - 1) * FINE; i++) pts.push(...curve.getPoint(i / ((clip.frames - 1) * FINE)).toArray());
     const g = new LineGeometry(); g.setPositions(pts); g.setColors(new Float32Array(pts.length).fill(1));
     const l = new Line2(g, lineMaterial({ vertexColors: true, linewidth: j === 62 || j === 41 ? 4 : 2.5, depthWrite: false,
@@ -130,7 +144,12 @@ async function openClip(name) {
   });
   const bead = new THREE.Mesh(new THREE.SphereGeometry(0.032, 24, 16), new THREE.MeshBasicMaterial({ color: GOLD, depthTest: false, transparent: true })); bead.renderOrder = 9;
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.09, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, depthWrite: false })); ring.renderOrder = 4;
-  let comPath = null;
+  let comPath = null, floorLine = null, ring2 = null, palms = null;
+  if (J2) {                                                                // two people: how far apart they stand, and where the two hands are
+    floorLine = lines(lineMaterial({ color: GOLD, linewidth: 4, depthTest: false })); floorLine.renderOrder = 4; ring2 = ring.clone();
+    palms = [LEFT, RIGHT].map((c) => { const b = new THREE.Mesh(bead.geometry, new THREE.MeshBasicMaterial({ color: c, depthTest: false, transparent: true })); b.renderOrder = 9; gravity.add(b); return b; });
+    gravity.add(floorLine, plumb, ring, ring2);
+  }
   if (M) {
     const curve = new THREE.CatmullRomCurve3(Array.from({ length: clip.frames }, (_, t) => new THREE.Vector3().fromArray(M, 3 * t))), n = (clip.frames - 1) * FINE;
     const pts = []; for (let i = 0; i <= n; i++) pts.push(...curve.getPoint(i / n).toArray());
@@ -143,14 +162,14 @@ async function openClip(name) {
   const names = clip.rivals || [], V = clip.data.rivals ? toWorld(clip.data.rivals) : null;
   const rivals = names.map((_, i) => { const l = lines(lineMaterial({ color: RIVALS[i], depthTest: false, linewidth: 4 })); l.renderOrder = 6; l.visible = false; scene.add(l); return l; });
 
-  let far = 0; for (let i = 2; i < clip.data.joints.length; i += 3) far = Math.max(far, clip.data.joints[i]);
+  let far = 0; for (const a of J2 ? [clip.data.joints, clip.data.b_joints] : [clip.data.joints]) for (let i = 2; i < a.length; i += 3) far = Math.max(far, a[i]);
   const org = new THREE.Vector3().applyMatrix4(W);                         // the source camera stands at z = org.z, looking towards -z
   const place = cove(clip, W, project, { far: org.z - far - 1.6, near: org.z - 1 });
   scene.add(place.group); place.material.uniforms.uPlate.value = plate;
 
-  S = { clip, world, body, bones, look, ghosts, trails, skeleton, reference, gravity, M, arcs, plumb, bead, ring, comPath, rivals, V, R, J, nJ, cove: place, seenScene, seenCam, hips,
-    dispose() { geometry.dispose(); bones.uBones.value.dispose(); plate.dispose(); views.dispose(); [...trails, ...rivals, skeleton, reference, gravity].forEach((l) => { l.removeFromParent(); l.geometry?.dispose(); }); } };
-  let top = 0; for (let i = 1; i < J.length; i += 3) top = Math.max(top, J[i]);
+  S = { clip, world, bodies, bones, J2, floorLine, ring2, palms, look, ghosts, trails, skeleton, reference, gravity, M, arcs, plumb, bead, ring, comPath, rivals, V, R, J, nJ, cove: place, seenScene, seenCam, hips,
+    dispose() { for (const b of bodies) { b.geometry.dispose(); b.bones.uBones.value.dispose(); } plate.dispose(); views.dispose(); [...trails, ...rivals, skeleton, reference, gravity].forEach((l) => { l.removeFromParent(); l.geometry?.dispose(); }); } };
+  let top = 0; for (const a of J2 ? [J, J2] : [J]) for (let i = 1; i < a.length; i += 3) top = Math.max(top, a[i]);
   rig.setClip(clip, W, hips, top);
   Object.assign(show, DEFAULT, clip.show || {}); toggles();
   state.clip = name; state.frame = 0; state.shown = 0;
@@ -160,7 +179,8 @@ async function openClip(name) {
   const from = clip.source;                                              // {page, licence, credit}: only clips of the public demo have it
   $('source').hidden = !from;
   if (from) { $('source').href = from.page; $('source').textContent = `Video: ${from.credit || from.licence}`; }
-  $('t-reference').hidden = !R; $('t-rivals').hidden = !V; $('t-gravity').hidden = !M;
+  $('t-reference').hidden = !R; $('t-rivals').hidden = !V; $('t-gravity').hidden = !M && !J2; $('t-gravity').textContent = J2 ? 'Distance' : 'Gravity';
+  $('t-paint').hidden = $('t-memory').hidden = !!clip.plain;               // people who did not ask for it are shown as plain bodies
   $('models').hidden = !V; $('models').innerHTML = names.map((n, i) => `<li style="--c:#${RIVALS[i].toString(16)}">${n}</li>`).join('') + (R ? '<li style="--c:#2bb487">Three-camera reference</li>' : '');
   warmUp();
   busy = false; $('loading').hidden = true;
@@ -179,7 +199,7 @@ const EDGES17 = [[0, 1], [1, 2], [2, 16], [16, 8], [8, 7], [7, 6], [16, 15], [15
 function placeLines(frame) {
   const t = Math.round(Math.min(Math.max(frame, 0), S.clip.frames - 1));
   if (S.skeleton.visible) {
-    const p = []; for (const [a, b] of S.clip.skeleton) for (const j of [a, b]) p.push(...S.J.subarray((t * S.nJ + j) * 3, (t * S.nJ + j) * 3 + 3));
+    const p = []; for (const of of S.J2 ? [S.J, S.J2] : [S.J]) for (const [a, b] of S.clip.skeleton) for (const j of [a, b]) p.push(...of.subarray((t * S.nJ + j) * 3, (t * S.nJ + j) * 3 + 3));
     S.skeleton.geometry.setPositions(p);
   }
   if (S.reference.visible) {                                               // hips on hips: shows pose, not distance; next to the other models: where it really was
@@ -194,7 +214,15 @@ function placeLines(frame) {
     for (const e of EDGES13) for (const j of e) p.push(...S.V.subarray(o + 3 * j, o + 3 * j + 3));
     l.geometry.setPositions(p);
   });
-  if (S.gravity.visible) {
+  if (S.gravity.visible && S.J2) {
+    const f = Math.min(Math.max(frame, 0), S.clip.frames - 1), i = Math.floor(f), k = f - i, q = Math.min(i + 1, S.clip.frames - 1);
+    const mean = (of, js) => [0, 1, 2].map((a) => js.reduce((sum, j) => sum + of[(i * S.nJ + j) * 3 + a] * (1 - k) + of[(q * S.nJ + j) * 3 + a] * k, 0) / js.length);
+    const [a, b] = [S.J, S.J2].map((of) => mean(of, [9, 10]));
+    S.ring.position.set(a[0], 0.006, a[2]); S.ring2.position.set(b[0], 0.006, b[2]);
+    S.floorLine.geometry.setPositions([a[0], 0.008, a[2], b[0], 0.008, b[2]]);
+    S.plumb.geometry.setPositions([...a, a[0], 0, a[2], ...b, b[0], 0, b[2]]); S.plumb.computeLineDistances();
+    [S.J, S.J2].forEach((of, n) => S.palms[n].position.set(...mean(of, [41, 28, 32, 36, 40])));
+  } else if (S.gravity.visible) {
     const f = Math.min(Math.max(frame, 0), S.clip.frames - 1), i = Math.floor(f), k = f - i, q = Math.min(i + 1, S.clip.frames - 1), c = [0, 1, 2].map((a) => S.M[3 * i + a] * (1 - k) + S.M[3 * q + a] * k);
     S.bead.position.set(...c); S.ring.position.set(c[0], 0.006, c[2]);
     S.plumb.geometry.setPositions([...c, c[0], 0, c[2]]); S.plumb.computeLineDistances();
@@ -215,7 +243,7 @@ function draw() {
   if (!S) return;
   const off = rig.off, r = Math.max(state.reveal, off), frame = state.shown, scanning = state.scan !== null;
   S.bones.uFrame.value = frame;
-  S.body.visible = show.body && (r > 0.001 || scanning);
+  const there = show.body && (r > 0.001 || scanning); for (const b of S.bodies) b.mesh.visible = there;
   S.look.uPaint.value = show.paint ? picture.weight : 0; S.look.uMemory.value = show.memory ? 1 : 0;
   S.look.uScanOn.value = scanning ? 1 : 0; S.look.uScan.value = state.scan ?? 0;
   S.cove.material.uniforms.uEmpty.value = show.body ? smooth(0, 0.25, r) : 0;
@@ -225,10 +253,10 @@ function draw() {
   shadowFloor.material.opacity = show.body ? 0.55 * smooth(0.1, 0.8, r) : 0;
   S.trails.forEach((l) => { l.visible = show.trails && r > 0.02; l.material.opacity = smooth(0.05, 0.6, r); });
   document.body.classList.toggle('duel', show.rivals && !!S.V);
-  S.gravity.visible = show.gravity && !!S.M && r > 0.05 && !scanning; S.rivals.forEach((l) => { l.visible = show.rivals; });
+  S.gravity.visible = show.gravity && !!(S.M || S.J2) && r > 0.05 && !scanning; S.rivals.forEach((l) => { l.visible = show.rivals; });
   S.skeleton.visible = show.skeleton; S.reference.visible = show.reference && !!S.R;
-  S.ghosts.forEach((g, i) => {
-    const f = frame - (N_GHOSTS - i) * GHOST_STEP * S.clip.fps * S.clip.slower;
+  S.ghosts.forEach((g) => {
+    const i = g.userData.i, f = frame - (N_GHOSTS - i) * GHOST_STEP * S.clip.fps * S.clip.slower;
     g.visible = show.ghosts && show.body && f >= 0 && r > 0.05 && !scanning;
     g.material.uniforms.uFrame.value = f; g.material.uniforms.uOpacity.value = smooth(0.1, 0.9, r) * (0.16 + 0.34 * (i / (N_GHOSTS - 1)));
   });
@@ -236,7 +264,7 @@ function draw() {
   sun.position.set(h.x + 2.2, 6, h.z + 2.6); sun.target.position.set(h.x, 0.4, h.z);
   rim.position.set(h.x - 3, 3, h.z - 5); rim.target.position.copy(h);
   placeLines(frame);
-  if (S.body.visible && show.paint) {
+  if (there && show.paint) {
     renderer.setRenderTarget(seenTarget); renderer.setClearColor(0xffffff, 1); renderer.clear();
     renderer.render(S.seenScene, S.seenCam); renderer.setRenderTarget(null); renderer.setClearColor(0x0b0f0d, 1);
   }

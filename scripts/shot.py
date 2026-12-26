@@ -20,7 +20,8 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 def page(size=(1280, 720), url_query="record=1", bare=False):
     from playwright.sync_api import sync_playwright
     with serve(DOCS) as base, sync_playwright() as p:
-        b = p.chromium.launch(channel="chrome", args=["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"])
+        b = p.chromium.launch(channel="chrome", args=["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu",
+                                                          "--disable-accelerated-video-decode"])          # on a full GPU it returns black blocks
         pg = b.new_page(viewport={"width": size[0], "height": size[1]})
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))

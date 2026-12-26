@@ -21,11 +21,12 @@ export function bodyGeometry(rig, clip) {
   g.setIndex(new THREE.BufferAttribute(rig.faces, 1));
   g.setAttribute('aJoint', new THREE.BufferAttribute(rig.joint, 4));
   g.setAttribute('aWeight', new THREE.BufferAttribute(rig.weight, 4, true));
-  g.setAttribute('aPaint', new THREE.BufferAttribute(clip.data.paint, 4, true));
-  const views = new THREE.InterleavedBuffer(clip.data.view_uv, 8);
+  const n = rig.joint.length / 4, { paint = new Uint8Array(4 * n), view_uv = new Uint16Array(8 * n), view_w = new Uint8Array(4 * n) } = clip.data;   // a plain body has no colours
+  g.setAttribute('aPaint', new THREE.BufferAttribute(paint, 4, true));
+  const views = new THREE.InterleavedBuffer(view_uv, 8);
   g.setAttribute('aViewA', new THREE.InterleavedBufferAttribute(views, 4, 0, true));
   g.setAttribute('aViewB', new THREE.InterleavedBufferAttribute(views, 4, 4, true));
-  g.setAttribute('aViewW', new THREE.BufferAttribute(clip.data.view_w, 4, true));
+  g.setAttribute('aViewW', new THREE.BufferAttribute(view_w, 4, true));
   g.computeVertexNormals();
   return g;
 }
@@ -91,7 +92,7 @@ export function bodyMaterial(uniforms) {
     sh.fragmentShader = `
       uniform sampler2D uViews; varying vec4 vViewA, vViewB, vViewW;
       vec3 picture(vec2 uv) { return texture2D(uViews, vec2(uv.x, 1.0 - uv.y)).rgb; }
-      uniform float uPaint, uMemory, uScan, uScanOn, uTall; uniform vec3 uCentre, uUp, uScanColor; uniform float uGround; uniform sampler2D uSeen, uPlate;
+      uniform float uPaint, uMemory, uScan, uScanOn, uTall; uniform vec3 uCentre, uUp, uScanColor, uSuit, uSuitLine; uniform float uGround; uniform sampler2D uSeen, uPlate;
       varying vec3 vCam; varying vec3 vCamN; varying vec3 vRest; varying vec4 vPaint;
       ${PROJECT}
     ` + sh.fragmentShader.replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
@@ -100,7 +101,7 @@ export function bodyMaterial(uniforms) {
       float suit = smoothstep(0.050, 0.054, up) * (1.0 - smoothstep(0.858, 0.862, up)) * (1.0 - smoothstep(0.288, 0.291, side));
       float soft = fwidth(vRest.y), ring = abs(fract(vRest.y / 0.05) - 0.5) * 0.05;
       float line = (1.0 - smoothstep(0.35 * soft, 1.35 * soft, ring)) * (1.0 - smoothstep(0.006, 0.016, soft));
-      diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.060, 0.082, 0.076), vec3(0.36, 0.46, 0.42), line * 0.55), suit);
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(uSuit, uSuitLine, line * 0.55), suit);
       diffuseColor.rgb *= mix(1.0, 0.28, uMemory * (1.0 - suit));             // a pale head next to real skin would look like something the camera saw
       vec3 kept = mix(vPaint.rgb / 12.92, pow((vPaint.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, vPaint.rgb));
       float known = dot(vViewW, vec4(1.0));

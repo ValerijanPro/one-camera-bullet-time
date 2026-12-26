@@ -1,52 +1,63 @@
 # One-Camera Bullet Time
 
-[![A dancer filmed by one camera. Time freezes, the studio falls away, and the camera circles the 3D body, which still wears its own clothes and colours](docs/media/hero.webp)](https://valerijanpro.github.io/one-camera-bullet-time/)
+[![A backflip with a full twist, filmed by one camera. Time freezes in mid-air, the meadow stays behind, and the camera circles the upside-down 3D body](docs/media/hero.webp)](https://valerijanpro.github.io/one-camera-bullet-time/)
 
-**An ordinary video, one camera. Time freezes, you step out of the camera and walk around the dancer.**
+**An ordinary video, one camera. Time freezes in mid-air, you step out of the camera and walk around the athlete.**
 Human mesh recovery (HMR) on your own GPU, shown in the browser. Nothing is uploaded.
 
 ### [▶ Open the live demo](https://valerijanpro.github.io/one-camera-bullet-time/) &nbsp;·&nbsp; drag to step out of the camera
 
-The film trick needs a ring of cameras. Here there is one. **Look at the shirt when the view gets behind the dancer: JUDGE 99.** At that moment the camera
-sees only the chest. The body remembers the number from less than a second earlier, when the dancer had turned around. A **striped suit** marks what the camera
-never saw at all, as on the back of the basketball player below, so you can always tell observation from inference.
-
-## A dance that went viral
-
-[![Jerusalema dance challenge. The dancer freezes in mid-step with a trail of ghosts behind, and the camera walks around](docs/media/jerusalema.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=jerusalema)
-
-The Jerusalema dance challenge, from [a tutorial with a million views](https://www.youtube.com/watch?v=B__WpUA7Zm8), filmed by one fixed camera. The blue
-and orange lines are the paths of the left and right hands and feet; the shapes behind are where the body was a moment ago.
+The film trick needs a ring of cameras. Here there is one. The body wears its own clothes: what the camera does not see at this moment, it remembers from another
+moment of the clip. A **striped suit** marks what the camera never saw at all, so you can always tell observation from inference.
 
 ## Gravity is the clock
 
-[![A slow-motion dunk. The centre of mass follows a dashed parabola while the camera circles the player](docs/media/dunk.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=dunk)
+The flip above is a slow-motion clip, and nothing in the file says how slow. Speeds measured from it would be nonsense. But **everything in the air falls at
+9.81 m/s²**. The centre of mass has to follow a parabola (the dashed line), so its shape gives the time back: the clip runs **7.9 times slower than life**.
 
-This dunk is a slow-motion clip, and nothing in the file says how slow. Speeds measured from it would be nonsense. But the
-player jumps, and **everything in the air falls at 9.81 m/s²**. The centre of mass has to follow a parabola (the dashed line), so its shape
-gives the time back: the clip runs about **9 times slower than life**, and the player is in the air for about 0.63 seconds. Two different
-models, SAM 3D Body and InstantHMR, give 9.0× and 9.3×.
+Is that right? [The same video](https://www.youtube.com/watch?v=LAmF-qF_ifk) shows every trick at full speed first, so the frames can be counted. The answer is 8.
+It has 15 backflips, and gravity was asked about all of them:
 
-Does that work? I took the 60 test videos below, which run in real time, and slowed them down on paper:
+| 15 backflips, slowed down 8 times | Answers | Median error | Largest error |
+|---|---:|---:|---:|
+| SAM 3D Body | **15 of 15** | **2.9 %** | 9.3 % |
+| InstantHMR | 12 of 15 | 2.9 % | 9.1 % |
 
-| Video slowed by | Jumps found | Measured |
-|---|---:|---|
-| 1× (real time) | 0 of 60 videos | no false alarm |
-| 4× | 6 of 60 | 3.7 to 4.1× |
-| 8× | 6 of 60 | 7.4 to 8.1× |
+The criterion was written down first. My first version met it with one model and missed it with the other; what I changed, and every single flip, is in
+[`eval/`](eval/README.md#can-gravity-tell-the-time). It needs a real jump. If there is none, the tool says nothing: in 60 ordinary videos it raised no false alarm.
+A learned way to read the real frame rate from a video, without a jump: [The Pulse of Motion](https://arxiv.org/abs/2603.14375) (2026).
 
-It needs a real jump; most videos have none that is long and clean enough, and then the tool says nothing. The same 60 videos were used
-while writing the method, so this is a check, not a held-out test. The true factor of the dunk is not known. A learned way to read the real
-frame rate from a video, without a jump: [The Pulse of Motion](https://arxiv.org/abs/2603.14375) (2026).
+## Dances that went viral
+
+[![K-pop choreography in neon light. The dancer freezes and the camera walks around](docs/media/idol.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=idol)
+
+The choreography of *Your Idol* from KPop Demon Hunters, in [a tutorial by JuanFe Castro](https://www.youtube.com/watch?v=rtZEKlbNbp4&t=484s).
+
+[![Jerusalema dance challenge. The dancer freezes in mid-step with a trail of ghosts behind, and the camera walks around](docs/media/jerusalema.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=jerusalema)
+
+The Jerusalema dance challenge, from [a tutorial with a million views](https://www.youtube.com/watch?v=B__WpUA7Zm8). The blue
+and orange lines are the paths of the left and right hands and feet; the shapes behind are where the body was a moment ago.
+
+## Two people, one floor
+
+[![A handshake at the G20 summit. Time freezes, two plain 3D bodies replace the two people, and the camera walks around them; a line on the floor shows how far apart they stand](docs/media/handshake.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=handshake)
+
+G20 summit, New Delhi, 2023: Narendra Modi receives Joe Biden. Each of them is reconstructed alone, and one camera sees distance badly, so how wrong is it? A handshake
+gives the answer away: **the palms touch**. The gap between the two hands in 3D is an error that anybody can measure, without a reference.
+
+Straight from the model, SAM 3D Body, the hands are 27 cm apart. But both people stand on the same floor. With both bodies put on one
+([`pair.py`](bullettime/pair.py)), the gap falls to 4 cm, about what lies between two real palms.
+
+The bodies are plain on purpose: this measures a handshake and does not make pictures of people that no camera took.
 
 ## From the front, every model is right
 
-[![The same dance as three skeletons. From the original camera they coincide; from the side the raised arm points in three directions](docs/media/compare.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=hiphop)
+[![The same dance as three skeletons. From the original camera they coincide; from the side they come apart](docs/media/compare.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=idol)
 
 InstantHMR, SAM 3D Body and NLF on the same video. Seen from the camera they lie on top of each other. **Walk around, and the raised hand is in three
-places, up to 35 cm apart.** In the three clips of the demo, two models typically differ by 1 to 4 cm across the picture and by 4 to 17 cm in depth
+places, up to 49 cm apart.** In the flip and the dances, two models typically differ by 1 to 4 cm across the picture and by 4 to 17 cm in depth
 (medians over all joints). That is why overlays on the video say so little about a 3D model. One reason is size: a body that is made 10 % too large
-has to stand 10 % further away to fill the same pixels. *Compare models* in the demo does this for every clip.
+has to stand 10 % further away to fill the same pixels. *Compare models* in the demo shows it.
 
 Who is right, one camera cannot tell, so here are three. Raw output, frame by frame, on 30 videos of an athlete that was not used for any decision, against a three-camera reference:
 
@@ -109,7 +120,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 pip install -r requirements.txt
 python scripts/setup.py                                  # fetches InstantHMR; weights follow on the first run
 
-python -m bullettime run docs/data/dunk/video.mp4        # a clip that is already here
+python -m bullettime run docs/data/idol/video.mp4        # a clip that is already here
 python -m bullettime run my_video.mp4                    # yours
 ```
 
@@ -124,11 +135,14 @@ python -m bullettime run my_video.mp4                    # yours
 | `--moment 14.2` | when time freezes (default: the fastest hand or foot) |
 | `--person 640,400` | a pixel on the athlete, if several people are visible |
 | `--focal 1900` | focal length in pixels, if you know it |
+| `--level` | the camera is level; helps if the person stays on one spot |
+| `--horizon 915` | the horizon is at this row of pixels, not at half height: a cropped video, or a camera near the ground |
 
-**What to film:** one person, whole body in the picture, flat ground, no cuts. A tripod is best.
+**What to film:** one person, whole body in the picture, flat ground, no cuts, **no zoom**. A tripod is best. A camera that zooms while it films makes the feet slide,
+because one camera cannot tell a zoom from a person who comes closer.
 
-The dunk (9 seconds of video, 216 frames) takes 64 seconds on an RTX 3090, from starting the program to the finished 3D scene. The first
-run also downloads the weights. To see the three demo clips without installing any model: `python -m bullettime view --out docs`.
+A clip of 9 seconds (216 frames) takes 64 seconds on an RTX 3090, from starting the program to the finished 3D scene. The first
+run also downloads the weights. To see the demo clips without installing any model: `python -m bullettime view --out docs`.
 
 ## How it works
 
@@ -163,9 +177,9 @@ original to 0.02 mm.
 - **It is an estimate, not a measurement.** A wrist in a fast throw can be 10 cm off or more. *Compare models* shows how far three
   good models disagree. Not for medical or officiating decisions.
 - **Absolute size is a guess.** A small person close by and a tall one far away look the same to one camera.
-- No hair, loose clothes, balls or hoops in 3D. The body is a body model with colours on it.
+- No hair, loose clothes or objects in 3D. The body is a body model with colours on it.
 - The far side of the athlete is inferred from the pose. If the camera never sees it, it stays a striped suit.
-- `--steady` undoes a camera that turns on the spot. A camera that walks along, slopes, stairs and several athletes at once are out of
+- `--steady` undoes a camera that turns on the spot. A camera that zooms or walks along, slopes and stairs are out of
   scope. Systems that handle some of these are in [`docs/landscape.md`](docs/landscape.md), a short map of the field as of December 2026.
 
 ## Repository
@@ -174,17 +188,16 @@ original to 0.02 mm.
 |---|---|
 | [`bullettime/`](bullettime/) | video to motion: estimator, rig, path solver, gravity, colours, export, command line |
 | [`viewer/`](viewer/) | the browser viewer, about 800 lines on top of three.js (`npm install && npm run build`) |
-| [`docs/`](docs/) | the live demo with three packed clips, 21 MB in total |
+| [`docs/`](docs/) | the live demo with four packed clips, 21 MB in total |
 | [`eval/`](eval/) | protocols, metrics, results, including the one that failed |
 | [`tests/`](tests/) | `pip install -r tests/requirements.txt && pytest` |
 
 ## Credits and licences
 
 Code: [Apache-2.0](LICENSE). **The default InstantHMR weights are for non-commercial use**; `--model medium-commercial` avoids that at a
-clear loss of accuracy. **The video clips are not covered by the licence of this repository**: the hip-hop is
-["Throw A Fit / Choreo By NINO"](https://www.youtube.com/watch?v=mBJkKA4JsaU) by TAPAHA THE DANCE SPACE and Jerusalema is
-[a tutorial](https://www.youtube.com/watch?v=B__WpUA7Zm8) by Latinoswing danse et sport, both [CC BY](https://creativecommons.org/licenses/by/4.0/),
-changed here; the dunk comes from [Mixkit](https://mixkit.co) under its Stock Video Free License. Details and all notices:
+clear loss of accuracy. **The video clips are not covered by the licence of this repository**: the [backflips](https://www.youtube.com/watch?v=LAmF-qF_ifk)
+are by Noah Petek, [*Your Idol*](https://www.youtube.com/watch?v=rtZEKlbNbp4) by JuanFe Castro, [Jerusalema](https://www.youtube.com/watch?v=B__WpUA7Zm8) by Latinoswing danse et sport and
+the [G20 arrivals](https://www.youtube.com/watch?v=SVB66nWk9dQ) from the channel Narendra Modi, all [CC BY](https://creativecommons.org/licenses/by/4.0/), changed here. Details and all notices:
 [THIRD_PARTY.md](LICENSES/THIRD_PARTY.md).
 
 Built on [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) (Adjel, Chalabi, Bonnet),

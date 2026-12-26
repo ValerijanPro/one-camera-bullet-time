@@ -62,9 +62,11 @@ def run(a) -> None:
     else:
         estimator = BodyEstimator(a.model, a.fit, a.device)
     track = estimator.run(prefetch(frames(src, start, stop)), fps, [camera], a.person)[0]
+    if a.horizon:
+        track = track.with_horizon(a.horizon)
     print(f"  {len(track.box)} frames, person found in {track.found.mean():.0%}, {time.time() - t:.0f} s")
     rig = Rig()
-    settings = Settings(cutoff_hz=a.cutoff) if a.cutoff else None
+    settings = Settings(**({"cutoff_hz": a.cutoff} if a.cutoff else {}), **({"sigma_level_deg": 0.02} if a.level or a.horizon else {}))
     motion = clean(track, rig, settings)
     slower, jump = clock(track, motion.normal) if a.slower is None else (a.slower, None)
     if slower != 1:                                                       # solve again with the real time between two frames
@@ -78,7 +80,7 @@ def run(a) -> None:
     moment = None if a.moment is None else min(max(round(a.moment * fps) - start, 0), len(track.box) - 1)
     # export reads the same frames again, counted from the start of the span
     info = export_clip(src, motion, rig, data, name, title, moment=moment, first_frame=start, gravity=analyse(track, motion, jump), slower=slower,
-                       clock="gravity" if jump else "assumed" if a.slower is None else "known")
+                       clock="gravity" if jump else "assumed" if a.slower is None else "known", people=getattr(estimator, "outline", None))
     for f in info["flights"]:
         print(f"  jump at {f['from'] / fps:.1f} s: {f['seconds']:.2f} s in the air" + ("" if jump else f", falling at {f['g']:.1f} m/s²"))
     index = data / "index.json"
@@ -119,6 +121,8 @@ def main() -> None:
     r.add_argument("--person", type=pixel, metavar="X,Y", help="a pixel on the athlete in the first frame, if several people are visible")
     r.add_argument("--focal", type=float, help="focal length in pixels, if you know it")
     r.add_argument("--steady", action="store_true", help="the camera pans or is hand-held: hold the picture still first")
+    r.add_argument("--level", action="store_true", help="the camera is level: do not estimate how the ground is tilted (for a person who stays on one spot)")
+    r.add_argument("--horizon", type=float, metavar="ROW", help="the camera is level and the horizon is at this row of pixels, not at half height (a cropped video)")
     r.add_argument("--slower", type=float, help="how many times slower than life the video runs (default: measured from a jump, if there is one)")
     r.add_argument("--cutoff", type=float, default=None, help="low-pass on joint rotations, Hz")
     r.add_argument("--model", default="medium", help="InstantHMR size: nano, tiny, small, medium, medium-commercial; or sam-3d-body (see bullettime/sam3dbody.py)")

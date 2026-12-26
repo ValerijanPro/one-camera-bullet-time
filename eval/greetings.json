@@ -1,0 +1,103 @@
+{
+ "video": "https://www.youtube.com/watch?v=SVB66nWk9dQ",
+ "title": "G20 Summit Delhi Live: PM Modi receives world leaders at Bharat Mandapam",
+ "channel": "Narendra Modi",
+ "licence": "CC BY",
+ "names": "official commentary of the video, checked against the public list of participants",
+ "seconds": "of the video, wide shot to wide shot; the clips that are analysed start 1 s earlier and end 1 s later",
+ "read_by_eye": {
+  "note": "start and end of the grip, seconds from the start of the analysed clip, read off the frames before any automatic result",
+  "values": {
+   "0": [
+    1.47,
+    8.45,
+    "end hidden behind the guest"
+   ],
+   "4": [
+    2.53,
+    12.1,
+    "end hidden behind the guest"
+   ],
+   "8": [
+    2.27,
+    16.0,
+    ""
+   ],
+   "12": [
+    4.2,
+    16.37,
+    ""
+   ],
+   "16": [
+    1.0,
+    6.73,
+    "already together at the cut"
+   ],
+   "20": [
+    4.25,
+    15.45,
+    "longest stretch, after a hug; first contact 1.65"
+   ],
+   "24": [
+    1.3,
+    9.55,
+    ""
+   ],
+   "28": [
+    0.97,
+    12.4,
+    "already together at the cut; end hidden"
+   ],
+   "32": [
+    1.45,
+    16.43,
+    "recut to start at 2858.0 s of the video; start read at 0.33 s steps"
+   ],
+   "36": [
+    1.47,
+    40.0,
+    "end hidden behind the guest"
+   ]
+  }
+ },
+ "greetings": [
+  {"name": "Masatsugu Asakawa", "for": "Asian Development Bank", "from": 151.9, "to": 163.7},
+  {"name": "Klaas Knot", "for": "Financial Stability Board", "from": 188.7, "to": 201.5},
+  {"name": "Gilbert Houngbo", "for": "International Labour Organization", "from": 231.7, "to": 245.4},
+  {"name": "Kristalina Georgieva", "for": "International Monetary Fund", "from": 293.6, "to": 313.9},
+  {"name": "António Guterres", "for": "United Nations", "from": 366.8, "to": 379.5},
+  {"name": "Ajay Banga", "for": "World Bank", "from": 392.9, "to": 415.4},
+  {"name": "Tedros Adhanom Ghebreyesus", "for": "World Health Organization", "from": 524.3, "to": 543.6},
+  {"name": "Mathias Cormann", "for": "OECD", "from": 554.3, "to": 566.6},
+  {"name": "Ngozi Okonjo-Iweala", "for": "World Trade Organization", "from": 651.8, "to": 668.8},
+  {"name": "Azali Assoumani", "for": "African Union", "from": 684.1, "to": 704.0},
+  {"name": "Asa'ad bin Tariq Al Said", "for": "Oman", "from": 775.7, "to": 793.8},
+  {"name": "Sheikh Hasina", "for": "Bangladesh", "from": 822.7, "to": 837.6},
+  {"name": "Abdel Fattah el-Sisi", "for": "Egypt", "from": 880.2, "to": 898.7},
+  {"name": "Pravind Jugnauth", "for": "Mauritius", "from": 963.5, "to": 973.8},
+  {"name": "Mark Rutte", "for": "Netherlands", "from": 1013.0, "to": 1035.0},
+  {"name": "Bola Tinubu", "for": "Nigeria", "from": 1114.5, "to": 1130.1},
+  {"name": "Lee Hsien Loong", "for": "Singapore", "from": 1166.4, "to": 1175.2},
+  {"name": "Nadia Calviño", "for": "Spain", "from": 1241.6, "to": 1270.6},
+  {"name": "Mohamed bin Zayed Al Nahyan", "for": "United Arab Emirates", "from": 1349.5, "to": 1370.8},
+  {"name": "Raquel Buenrostro Sánchez", "for": "Mexico", "from": 1490.9, "to": 1508.9},
+  {"name": "Alberto Fernández", "for": "Argentina", "from": 1778.8, "to": 1793.8},
+  {"name": "Anthony Albanese", "for": "Australia", "from": 1848.3, "to": 1878.2},
+  {"name": "Justin Trudeau", "for": "Canada", "from": 1899.0, "to": 1913.9},
+  {"name": "Ursula von der Leyen", "for": "European Commission", "from": 2011.7, "to": 2025.6},
+  {"name": "Charles Michel", "for": "European Council", "from": 2032.9, "to": 2043.6},
+  {"name": "Olaf Scholz", "for": "Germany", "from": 2135.9, "to": 2155.8},
+  {"name": "Giorgia Meloni", "for": "Italy", "from": 2327.0, "to": 2344.8},
+  {"name": "Fumio Kishida", "for": "Japan", "from": 2409.1, "to": 2421.0},
+  {"name": "Yoon Suk Yeol", "for": "South Korea", "from": 2511.3, "to": 2525.4},
+  {"name": "Cyril Ramaphosa", "for": "South Africa", "from": 2629.0, "to": 2648.1},
+  {"name": "Recep Tayyip Erdoğan", "for": "Türkiye", "from": 2758.6, "to": 2775.4},
+  {"name": "Rishi Sunak", "for": "United Kingdom", "from": 2802.4, "to": 2841.6},
+  {"name": "Sergey Lavrov", "for": "Russia", "from": 2859.0, "to": 2877.1},
+  {"name": "Joko Widodo", "for": "Indonesia", "from": 3138.5, "to": 3156.6},
+  {"name": "Luiz Inácio Lula da Silva", "for": "Brazil", "from": 3312.1, "to": 3338.4},
+  {"name": "Li Qiang", "for": "China", "from": 3438.0, "to": 3454.9},
+  {"name": "Joe Biden", "for": "United States", "from": 3960.1, "to": 4001.2},
+  {"name": "Mohammed bin Salman", "for": "Saudi Arabia", "from": 4158.6, "to": 4174.9}
+ ]
+}

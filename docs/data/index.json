@@ -1,16 +1,20 @@
 {
  "clips": [
   {
-   "name": "hiphop",
-   "title": "Hip-hop: Throw a Fit"
+   "name": "flip",
+   "title": "Backflip with a full twist"
+  },
+  {
+   "name": "handshake",
+   "title": "Handshake at the G20 summit, 2023"
+  },
+  {
+   "name": "idol",
+   "title": "Your Idol: K-pop choreography"
   },
   {
    "name": "jerusalema",
    "title": "Jerusalema dance challenge"
-  },
-  {
-   "name": "dunk",
-   "title": "Basketball: dunk"
   }
  ]
 }

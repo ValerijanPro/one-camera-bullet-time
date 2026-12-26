@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -71,6 +71,13 @@ class Track:
         c = self.camera
         np.savez_compressed(path, fps=self.fps, camera=[c.fx, c.fy, c.cx, c.cy, c.width, c.height], box=self.box, mhr=self.mhr,
                             shape=self.shape, trans=self.trans, joints=self.joints, joints_2d=self.joints_2d, found=self.found)
+
+    def with_horizon(self, row: float) -> "Track":
+        """The same track for a level camera whose horizon is at this row of the picture. In a video that was cropped, or filmed with the
+        camera tilted a little, it is not at half height. The body stays on the same pixels; where it stands in 3D is corrected."""
+        c, trans = self.camera, self.trans.copy()
+        trans[:, 1] -= (row - c.cy) / c.fy * trans[:, 2]
+        return replace(self, camera=replace(c, cy=float(row)), trans=trans)
 
     @classmethod
     def load(cls, path: str | Path) -> "Track":
@@ -138,6 +145,19 @@ class BodyEstimator:
             m, s, t, j, j2 = (np.stack(a).astype(np.float32) for a in zip(*out))
             tracks.append(Track(fps, cam, np.stack(boxes_out), m, s, t, j, j2, np.array(found)))
         return tracks
+
+    def outline(self, image: np.ndarray, camera: Camera) -> np.ndarray:
+        """uint8 mask of everybody in one frame, from their bodies."""
+        centred = replace(camera, cx=image.shape[1] / 2, cy=image.shape[0] / 2)          # what the network assumes, whatever the horizon is
+        from .export import silhouette
+        from .rig import Rig
+        self.rig = getattr(self, "rig", None) or Rig()
+        mask = np.zeros(image.shape[:2], np.uint8)
+        for box in np.asarray(self.detector(image)[0], np.float32).reshape(-1, 4):
+            p = self.hmr.predict(image, [box], focal=centred.f)[0]
+            V = self.rig(p.mhr_params[None], p.shape_params, vertices=True)["vertices"][0] + p.cam_trans
+            mask |= silhouette(centred.project(V), self.rig.faces, mask.shape)
+        return mask
 
 
 def shift(image: np.ndarray, dx: int, dy: int) -> np.ndarray:

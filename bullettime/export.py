@@ -78,17 +78,17 @@ def silhouette(points: np.ndarray, triangles: np.ndarray, size: tuple[int, int])
     return mask
 
 
-def background(images: list[np.ndarray], masks: list[np.ndarray], others: list[np.ndarray] = ()) -> np.ndarray:
+def background(images: list[np.ndarray], masks: list[np.ndarray], others: list[np.ndarray] = (), away: list[np.ndarray] | None = None) -> np.ndarray:
     """The scene without the athlete: per-pixel median over the frames in which the pixel is not covered. `others`: frames from the
-    rest of the video, where nobody is masked; they help when the athlete hardly moves, and are skipped if the camera moved."""
+    rest of the video; they help when the athlete hardly moves, and are skipped if the camera moved. `away`: who covers what in those."""
     stack, covered = list(images), list(masks)
     first = np.median(np.stack(stack)[::2], axis=0)
-    for im in others:
+    for im, cover in zip(others, away or [np.zeros(im.shape[:2], bool) for im in others]):
         a, b = im[::4, ::4].astype(np.float32), first[::4, ::4]
         gain = np.median(b, (0, 1)) / np.maximum(np.median(a, (0, 1)), 1)        # clouds, exposure
         if np.median(np.abs(a * gain - b)) < 4:
             stack.append(np.clip(im * gain, 0, 255).astype(np.uint8))
-            covered.append(np.zeros(im.shape[:2], bool))
+            covered.append(cover)
     stack, covered = np.stack(stack), np.stack(covered)
 
     def median(covered):
@@ -117,10 +117,13 @@ def background(images: list[np.ndarray], masks: list[np.ndarray], others: list[n
 
 def export_clip(video: str | Path, m: Motion, rig: Rig, out: Path, name: str, title: str, *, moment: int | None = None, start: int = 0,
                 stop: int | None = None, first_frame: int = 0, video_width: int = 1920, crf: int = 21, reference: np.ndarray | None = None, gravity: dict | None = None,
-                rivals: dict[str, np.ndarray] | None = None, slower: float = 1.0, clock: str = "known", extra: dict | None = None) -> dict:
+                rivals: dict[str, np.ndarray] | None = None, slower: float = 1.0, clock: str = "known", extra: dict | None = None, people=None,
+                partner: tuple[Motion, float] | None = None) -> dict:
     """start, stop: part of the motion to export; first_frame: where the motion itself starts in the video. slower: how many times
     slower than life the video runs (m.fps is the real rate). gravity: from gravity.analyse(). clock: known,
-    gravity, assumed or unknown (then no speeds are shown). rivals: other models' (T, 13, 3) joints."""
+    gravity, assumed or unknown (then no speeds are shown). rivals: other models' (T, 13, 3) joints. people: hmr.BodyEstimator.outline,
+    to find the athlete in the frames before and after the clip as well; without it they only help where the athlete was elsewhere.
+    partner: a second person and how much larger the model's body has to be, from pair.same_floor()."""
     play = m.fps / slower
     stop = stop or len(m.mhr)
     T = stop - start
@@ -129,7 +132,14 @@ def export_clip(video: str | Path, m: Motion, rig: Rig, out: Path, name: str, ti
     shape = m.shape if m.shape.ndim == 1 else np.median(m.shape, 0)
     posed = rig(m.mhr[start:stop], shape, vertices=True)
     V = posed["vertices"] + m.trans[start:stop, None]
-    uv = m.camera.project(V)
+    bodies = [(m, V, m.camera.project(V))]
+    if partner:
+        m2, size = partner
+        shape2 = m2.shape if m2.shape.ndim == 1 else np.median(m2.shape, 0)
+        posed2 = rig(m2.mhr[start:stop], shape2, vertices=True)
+        V2 = posed2["vertices"] * size + m2.trans[start:stop, None]
+        bodies.append((m2, V2, m2.camera.project(V2)))
+    uv = np.concatenate([b[2] for b in bodies], 1)
     x, y, w, h = crop_window(m, uv.min(1), uv.max(1))
     video_width = min(video_width, max(w, 1280)) // 2 * 2                 # no point in inventing pixels
     vw, vh = video_width, round(video_width / w * h / 2) * 2
@@ -140,27 +150,45 @@ def export_clip(video: str | Path, m: Motion, rig: Rig, out: Path, name: str, ti
     if stands.any():
         ground += float(np.median((-(V[stands] @ m.normal) - ground).max(1)))
 
-    small, masks, paint = [], {}, Paint(rig.faces)
+    speeds = series(m)
+    if moment is None:                                                    # the fastest instant of any hand or foot
+        fast = np.max([speeds[k][start:stop] for k in speeds if k.endswith("kmh")], axis=0)
+        moment = start + int(np.argmax(fast))
+    kept, masks, paint = {}, {}, Paint(rig.faces)
     keys = set(np.linspace(0, T - 1, min(T, 72)).astype(int).tolist())
     crop = lambda im: cv2.resize(im[y:y + h, x:x + w], (vw, vh), interpolation=cv2.INTER_AREA if vw < w else cv2.INTER_CUBIC)   # noqa: E731
     scale = np.array([vw / w, vh / h])
     grow = max(3, int(0.05 * np.median(np.ptp(uv[..., 1], axis=1)) * scale[1]))
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))
     shrink = np.ones((2 * (grow // 6) + 1,) * 2, np.uint8)
-    for t, im in enumerate(frames(video, first_frame + start, first_frame + stop)):
-        small.append(crop(im))
-        if t in keys:
-            pts = (uv[t] - [x, y]) * scale
-            mask = silhouette(pts, rig.faces, (vh, vw))
-            masks[t] = cv2.dilate(mask, kernel) > 0
-            solid = (mask > 0).astype(np.uint8)
-            paint.add(small[-1], V[t], pts, solid + cv2.erode(solid, shrink))
-    half = lambda im: cv2.resize(im, (vw // 2, vh // 2), interpolation=cv2.INTER_AREA)                       # noqa: E731
-    plate = background([half(small[i]) for i in masks], [half(k.astype(np.uint8)) > 0 for k in masks.values()],
-                       [half(crop(im)) for im in sample_outside(video, first_frame + start, first_frame + stop)])
-    plate = cv2.resize(plate, (vw, vh), interpolation=cv2.INTER_CUBIC)
-    write_h264(d / "video.mp4", small, play, crf=crf)
     save = lambda n, im, q: cv2.imwrite(str(d / n), cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, q])   # noqa: E731
+
+    def look():
+        """The clip frame by frame, on its way to the encoder: a long 4K clip does not fit in memory."""
+        for t, im in enumerate(frames(video, first_frame + start, first_frame + stop)):
+            im = crop(im)
+            if t in keys:
+                pts = (bodies[0][2][t] - [x, y]) * scale
+                mask = silhouette(pts, rig.faces, (vh, vw))
+                masks[t] = cv2.dilate(mask, kernel) > 0
+                if not partner:
+                    solid = (mask > 0).astype(np.uint8)
+                    paint.add(im, V[t], pts, solid + cv2.erode(solid, shrink))
+                else:                                                     # two people in each other's way: plain bodies, no colours
+                    masks[t] |= cv2.dilate(silhouette((bodies[1][2][t] - [x, y]) * scale, rig.faces, (vh, vw)), kernel) > 0
+                kept[t] = im
+            if t == moment - start:
+                save("poster.jpg", cv2.resize(im, (480, round(480 * vh / vw))), 80)
+            yield im
+    write_h264(d / "video.mp4", look(), play, crf=crf)
+    half = lambda im: cv2.resize(im, (vw // 2, vh // 2), interpolation=cv2.INTER_AREA)                       # noqa: E731
+    others, away = [], []
+    for im in sample_outside(video, first_frame + start, first_frame + stop):
+        others.append(half(crop(im)))
+        if people:
+            away.append(half(cv2.dilate(crop(people(im, m.camera)), kernel)) > 0)
+    plate = background([half(kept[i]) for i in masks], [half(k.astype(np.uint8)) > 0 for k in masks.values()], others, away or None)
+    plate = cv2.resize(plate, (vw, vh), interpolation=cv2.INTER_CUBIC)
     save("plate.jpg", plate, 82)
 
     p = Pack()
@@ -171,25 +199,28 @@ def export_clip(video: str | Path, m: Motion, rig: Rig, out: Path, name: str, ti
     p.add("bone_q", bones[..., 3:7], 1 / 32000)
     p.add("bone_s", bones[..., 7])
     p.add("joints", m.joints[start:stop])
-    p.add("paint", paint.result(plate))
-    sheet, where, weight = paint.views(plate)
-    save("views.jpg", sheet, 86)
-    p.add("view_uv", where)
-    p.add("view_w", weight)
+    if not partner:
+        p.add("paint", paint.result(plate))
+        sheet, where, weight = paint.views(plate)
+        save("views.jpg", sheet, 86)
+        p.add("view_uv", where)
+        p.add("view_w", weight)
     if reference is not None:
         p.add("reference", reference[start:stop].astype(np.float32))
     if gravity:
         p.add("com", gravity["com"][start:stop])
+    if partner:
+        bones = posed2["bones"]
+        p.add("b_rest", rig.rest(shape2) * 0.01 * size)
+        p.add("b_bone_t", bones[..., :3] * CM_TO_CAM * size + m2.trans[start:stop, None] - t_cam.mean((0, 1)))
+        p.add("b_bone_q", bones[..., 3:7], 1 / 32000)
+        p.add("b_bone_s", bones[..., 7])
+        p.add("b_joints", m2.joints[start:stop])
     if rivals:
         p.add("rivals", np.stack([r[start:stop] for r in rivals.values()], 1).astype(np.float32))      # (T, models, 13, 3)
     p.write(d / "clip.bin")
 
-    speeds = series(m)
     c = m.camera
-    if moment is None:                                                    # the fastest instant of any hand or foot
-        fast = np.max([speeds[k][start:stop] for k in speeds if k.endswith("kmh")], axis=0)
-        moment = start + int(np.argmax(fast))
-    save("poster.jpg", cv2.resize(small[moment - start], (480, round(480 * vh / vw))), 80)
     info = {
         "name": name, "title": title, "fps": play, "slower": round(slower, 2), "clock": clock, "frames": T, "moment": moment - start,
         "camera": {"fx": c.fx, "fy": c.fy, "cx": c.cx - x, "cy": c.cy - y, "width": w, "height": h},

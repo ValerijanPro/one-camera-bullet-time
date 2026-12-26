@@ -80,7 +80,14 @@ def test_every_clip_opens(chrome):
         chrome.evaluate("bt.show.rivals = true")
         chrome.evaluate(f"bt.free({info['moment']}, 1.2, 0.1)")
         labels = chrome.evaluate("[...document.querySelectorAll('#models li')].map(e => e.textContent)")
-        assert labels[:len(info["rivals"])] == info["rivals"] and len(info["rivals"]) >= 2
+        if info.get("plain"):                                                    # two people: both bodies and both names, nothing to compare
+            assert labels == [] and len(info["people"]) == 2
+            key = chrome.evaluate("[...document.querySelectorAll('#panel .key span')].map(e => e.textContent)")
+            assert key == info["people"]
+            hidden = chrome.evaluate("['t-paint', 't-memory', 't-rivals'].map(i => document.getElementById(i).hidden)")
+            assert hidden == [True] * 3
+        else:
+            assert labels[:len(info["rivals"])] == info["rivals"] and len(info["rivals"]) >= 2
 
 
 def test_no_errors(chrome):

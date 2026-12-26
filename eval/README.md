@@ -111,16 +111,33 @@ by 0 to 18 cm, mostly in where the person stands); the weights are a half-precis
 
 ## Can gravity tell the time?
 
-All 60 test videos run in real time. [`clock.py`](clock.py) divides their frame rate by 1, 4 and 8 and asks how slow they are.
+**On real slow motion.** [One video](https://www.youtube.com/watch?v=LAmF-qF_ifk) shows 15 backflips, each at full speed and then slowed down, so the true
+factor can be counted: 8 slow frames for every fast one (7.55 in flip 11). Rules, written first: [PROTOCOL_FLIPS.md](PROTOCOL_FLIPS.md). Every flip:
+[`results_flips.json`](results_flips.json), made by [`flips.py`](flips.py).
+
+| | Answers | Median error | Largest error | Criterion: error ≤ 10 %, 10 answers of 15 |
+|---|---:|---:|---:|---|
+| SAM 3D Body, first clock | 11 of 15 | 4.0 % | 9.1 % | met |
+| InstantHMR, first clock | 8 of 15 | 3.1 % | 17.9 % | **not met**, too few answers |
+| SAM 3D Body, clock as it is now | 15 of 15 | 2.9 % | 9.3 % | met |
+| InstantHMR, clock as it is now | 12 of 15 | 2.9 % | 9.1 % | met |
+
+The clock was changed once, after flip 15 only: heights are now read along the vertical of the picture. Without flip 15 the last two rows are
+14 of 14 with 3.0 % and 11 of 14 with 2.5 %. No answer means that the program says nothing, not that it guesses. All 15 flips are by one person in front
+of one camera.
+
+*Is the fast version real time?* Nobody says so. In the fast full twist the body falls at 10.0 m/s² (SAM 3D Body) and 10.7 m/s² (InstantHMR), which fits.
+
+**On paper.** The 60 test videos of ASPset-510 run in real time. [`clock.py`](clock.py) divides their frame rate by 1, 4 and 8 and asks how slow they are.
 
 | Slowed by | Videos with a jump it accepts | Median | Range |
 |---|---:|---:|---|
 | 1× | 0 of 60 | | no false alarm |
-| 4× | 6 of 60 | 3.92× | 3.68 to 4.07 |
-| 8× | 6 of 60 | 7.83× | 7.36 to 8.14 |
+| 4× | 7 of 60 | 4.00× | 3.66 to 4.89 |
+| 8× | 7 of 60 | 8.00× | 7.32 to 9.79 |
 
-It was written after both athletes had been seen, so there is no held-out set here, and slowing the clock on paper is easier than real
-high-speed footage with motion blur of its own. Per video: [`results_clock.json`](results_clock.json).
+This is a check, not a held-out test: the clock was written after both athletes had been seen. One of the seven jumps, which the first
+clock did not answer, comes out 22 % off. Per video: [`results_clock.json`](results_clock.json).
 
 ## What the numbers do not say
 
@@ -154,7 +171,7 @@ python -m eval.clock --cache cache
 python -m eval.sam3dbody --cache cache --out cache/sam --subject 8a59    # GPU
 python -m eval.added --cache cache --added cache/sam --subject 8a59
 
-# rebuilds docs/data; FOLDER holds the three clips listed in footage.json, downloaded by hand
+# rebuilds docs/data; FOLDER holds the clips listed in footage.json, downloaded by hand
 python -m eval.make_demo --footage FOLDER --cache cache/demo
 ```
 

@@ -1,0 +1,17 @@
+[
+{"n": 1, "name": "tuck", "true": 8.0, "sam-3d-body": 7.84, "instanthmr": 8.29, "sam-3d-body, first clock": 7.9, "instanthmr, first clock": 8.45},
+{"n": 2, "name": "puck", "true": 8.0, "sam-3d-body": 7.91, "instanthmr": 8.3, "sam-3d-body, first clock": 7.95, "instanthmr, first clock": 8.29},
+{"n": 3, "name": "pike", "true": 8.0, "sam-3d-body": 7.64, "instanthmr": 7.91, "sam-3d-body, first clock": 7.65, "instanthmr, first clock": 7.96},
+{"n": 4, "name": "layout", "true": 8.0, "sam-3d-body": 8.25, "instanthmr": 8.73, "sam-3d-body, first clock": 8.24, "instanthmr, first clock": 9.43},
+{"n": 5, "name": "flashkick", "true": 8.0, "sam-3d-body": 8.08, "instanthmr": null, "sam-3d-body, first clock": null, "instanthmr, first clock": null},
+{"n": 6, "name": "stall", "true": 8.0, "sam-3d-body": 7.79, "instanthmr": 7.95, "sam-3d-body, first clock": 7.8, "instanthmr, first clock": 7.94},
+{"n": 7, "name": "gainer", "true": 8.0, "sam-3d-body": 7.66, "instanthmr": 7.8, "sam-3d-body, first clock": 7.68, "instanthmr, first clock": null},
+{"n": 8, "name": "???", "true": 8.0, "sam-3d-body": 8.51, "instanthmr": null, "sam-3d-body, first clock": 8.6, "instanthmr, first clock": null},
+{"n": 9, "name": "russian backflip", "true": 8.0, "sam-3d-body": 7.7, "instanthmr": 8.69, "sam-3d-body, first clock": 7.68, "instanthmr, first clock": 8.44},
+{"n": 10, "name": "double flashkick", "true": 8.0, "sam-3d-body": 7.99, "instanthmr": 8.18, "sam-3d-body, first clock": 7.74, "instanthmr, first clock": 8.21},
+{"n": 11, "name": "ass to grass", "true": 7.55, "sam-3d-body": 7.03, "instanthmr": null, "sam-3d-body, first clock": 7.07, "instanthmr, first clock": null},
+{"n": 12, "name": "pistol squat", "true": 8.0, "sam-3d-body": 7.26, "instanthmr": 8.08, "sam-3d-body, first clock": 7.27, "instanthmr, first clock": 8.08},
+{"n": 13, "name": "Y", "true": 8.0, "sam-3d-body": 7.84, "instanthmr": 8.18, "sam-3d-body, first clock": null, "instanthmr, first clock": null},
+{"n": 14, "name": "X-out", "true": 8.0, "sam-3d-body": 8.23, "instanthmr": 8.48, "sam-3d-body, first clock": null, "instanthmr, first clock": null},
+{"n": 15, "name": "full twist", "true": 8.0, "sam-3d-body": 7.89, "instanthmr": 7.73, "sam-3d-body, first clock": null, "instanthmr, first clock": null}
+]
