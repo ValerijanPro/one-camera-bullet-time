@@ -1,6 +1,6 @@
 # One-Camera Bullet Time
 
-[![A dancer filmed by one camera. Time freezes, the studio falls away, and the camera circles the 3D body, which still wears its own clothes and colours](media/hero.webp)](https://valerijanpro.github.io/one-camera-bullet-time/)
+[![A dancer filmed by one camera. Time freezes, the studio falls away, and the camera circles the 3D body, which still wears its own clothes and colours](docs/media/hero.webp)](https://valerijanpro.github.io/one-camera-bullet-time/)
 
 **An ordinary video, one camera. Time freezes, you step out of the camera and walk around the dancer.**
 Human mesh recovery (HMR) on your own GPU, shown in the browser. Nothing is uploaded.
@@ -13,14 +13,14 @@ tell observation from inference.
 
 ## A dance that went viral
 
-[![Jerusalema dance challenge. The dancer freezes in mid-step with a trail of ghosts behind, and the camera walks around](media/jerusalema.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=jerusalema)
+[![Jerusalema dance challenge. The dancer freezes in mid-step with a trail of ghosts behind, and the camera walks around](docs/media/jerusalema.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=jerusalema)
 
 The Jerusalema dance challenge, from [a tutorial with a million views](https://www.youtube.com/watch?v=B__WpUA7Zm8), filmed by one fixed camera. The blue
 and orange lines are the paths of the left and right hands and feet; the shapes behind are where the body was a moment ago.
 
 ## Gravity is the clock
 
-[![A slow-motion dunk. The centre of mass follows a dashed parabola while the camera circles the player](media/dunk.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=dunk)
+[![A slow-motion dunk. The centre of mass follows a dashed parabola while the camera circles the player](docs/media/dunk.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=dunk)
 
 This dunk is a slow-motion clip, and nothing in the file says how slow. Speeds measured from it would be nonsense. But the
 player jumps, and **everything in the air falls at 9.81 m/s²**. The centre of mass has to follow a parabola (the dashed line), so its shape
@@ -41,7 +41,7 @@ frame rate from a video, without a jump: [The Pulse of Motion](https://arxiv.org
 
 ## From the front, every model is right
 
-[![The same dance as three skeletons. From the original camera they coincide; from the side the raised arm points in three directions](media/compare.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=hiphop)
+[![The same dance as three skeletons. From the original camera they coincide; from the side the raised arm points in three directions](docs/media/compare.webp)](https://valerijanpro.github.io/one-camera-bullet-time/?clip=hiphop)
 
 InstantHMR, SAM 3D Body and NLF on the same video. Seen from the camera they lie on top of each other. **Walk around, and the raised hand is in three
 places, up to 35 cm apart.** In the three clips of the demo, two models typically differ by 1 to 4 cm across the picture and by 4 to 17 cm in depth
@@ -169,7 +169,7 @@ original to 0.02 mm.
 | [`viewer/`](viewer/) | the browser viewer, about 800 lines on top of three.js (`npm install && npm run build`) |
 | [`docs/`](docs/) | the live demo with three packed clips, 20 MB in total |
 | [`eval/`](eval/) | protocols, metrics, results, including the one that failed |
-| [`tests/`](tests/) | `pip install -r requirements-dev.txt && pytest` |
+| [`tests/`](tests/) | `pip install -r tests/requirements.txt && pytest` |
 
 ## Credits and licences
 
@@ -178,7 +178,7 @@ clear loss of accuracy. **The video clips are not covered by the licence of this
 ["Throw A Fit / Choreo By NINO"](https://www.youtube.com/watch?v=mBJkKA4JsaU) by TAPAHA THE DANCE SPACE and Jerusalema is
 [a tutorial](https://www.youtube.com/watch?v=B__WpUA7Zm8) by Latinoswing danse et sport, both [CC BY](https://creativecommons.org/licenses/by/4.0/),
 changed here; the dunk comes from [Mixkit](https://mixkit.co) under its Stock Video Free License. Details and all notices:
-[THIRD_PARTY.md](THIRD_PARTY.md).
+[THIRD_PARTY.md](LICENSES/THIRD_PARTY.md).
 
 Built on [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) (Adjel, Chalabi, Bonnet),
 [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) and [MHR](https://github.com/facebookresearch/MHR) (Meta),
