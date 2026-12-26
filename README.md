@@ -7,9 +7,9 @@ Human mesh recovery (HMR) on your own GPU, shown in the browser. Nothing is uplo
 
 ### [▶ Open the live demo](https://valerijanpro.github.io/one-camera-bullet-time/) &nbsp;·&nbsp; drag to step out of the camera
 
-The film trick needs a ring of cameras. Here there is one. The body is reconstructed in 3D and wears its own colours: skin and clothes
-that are hidden now take the colour they had when the camera did see them. **The striped suit is what it never saw**, so you can always
-tell observation from inference.
+The film trick needs a ring of cameras. Here there is one. **Look at the shirt when the view gets behind the dancer: JUDGE 99.** At that moment the camera
+sees only the chest. The body remembers the number from less than a second earlier, when the dancer had turned around. A **striped suit** marks what the camera
+never saw at all, as on the back of the basketball player below, so you can always tell observation from inference.
 
 ## A dance that went viral
 
@@ -50,18 +50,22 @@ has to stand 10 % further away to fill the same pixels. *Compare models* in the 
 
 Who is right, one camera cannot tell, so here are three. Raw output, frame by frame, on 30 videos of an athlete that was not used for any decision, against a three-camera reference:
 
-| | InstantHMR-M + fit | NLF-L | Reference | Better |
-|---|---:|---:|---:|---|
-| Pose error, PA-MPJPE | 44.2 mm | **41.8 mm** | | NLF, in 21 of 30 videos |
-| Speed of a foot that stands still | 572 cm/s | **352 cm/s** | | NLF, in 29 of 30 |
-| Bones changing length | 2.5 % | **1.4 %** | | NLF |
-| Path error, where the athlete is over time | 353 mm | 345 mm | | no difference |
-| Body size | **1.06×** | 1.12× | 1 | InstantHMR |
-| How fast a jump falls (27 jumps) | **10.4 m/s²** | 11.5 m/s² | 9.7 m/s² | InstantHMR |
-| How far from the true spot (18 m from the camera) | **1.4 m** | 3.4 m | | InstantHMR, in 30 of 30 |
+| | SAM 3D Body | InstantHMR-M + fit | NLF-L | Reference |
+|---|---:|---:|---:|---:|
+| Pose error, PA-MPJPE | **37.5 mm** | 44.2 mm | 41.8 mm | |
+| Speed of a foot that stands still | **282 cm/s** | 572 cm/s | 352 cm/s | |
+| Path error, where the athlete is over time | **252 mm** | 353 mm | 345 mm | |
+| Bones changing length | 2.1 % | 2.5 % | **1.4 %** | |
+| Body size | 1.08× | **1.06×** | 1.12× | 1 |
+| How fast a jump falls (27 jumps) | 10.9 m/s² | **10.4 m/s²** | 11.5 m/s² | 9.7 m/s² |
+| How far from the true spot (18 m from the camera) | 1.7 m | **1.4 m** | 3.4 m | |
 
-SAM 3D Body on these 30 videos is being measured now; its column follows. On paper it is more accurate than InstantHMR: 40.3 against 44.4 mm on
-EMDB-1, [in the same table](docs/landscape.md).
+- **SAM 3D Body is the most accurate**: a better pose than InstantHMR in 30 of 30 videos and than NLF in 27 of 30. That is why it made the bodies in the demo.
+- **InstantHMR is the default** all the same. It needs no approval from Meta to download, and it is much lighter: 1.5 ms per person instead of 416 ms, both
+  [as published](docs/landscape.md).
+- All three make this athlete too large, and all three let a planted foot slide by metres per second. What helps against that comes [next](#what-this-project-adds-to-the-model).
+- SAM 3D Body was added after the other two had been scored, runs with its body decoder only, and from a half-precision copy of its weights.
+  Per video: [`eval/`](eval/README.md#sam-3d-body-added-later).
 
 **A test that failed.** I hoped that three laws of physics (bones do not stretch, a planted foot stands still, bodies fall at g) could pick the
 better model for *any* video, without a reference. The criterion, written down first, was 70 % agreement with the measured motion error.
@@ -84,7 +88,9 @@ settings were chosen on the *other* test athlete, then frozen; the criteria were
 | Pose error (PA-MPJPE) | 44.2 mm | 43.4 mm | **43.4 mm** | −2 % |
 | Pose error, hips aligned (MPJPE) | 73.4 mm | 72.4 mm | **72.4 mm** | −1 % |
 
-- **The pose in a single frame does not get better, the motion does.** The body in each frame is still InstantHMR's.
+- **It works on top of either model.** The table is InstantHMR. With SAM 3D Body, foot skate falls from 286 to **26 cm/s**, the path error from 234 to
+  **112 mm** and the acceleration error from 35.5 to 18.3 m/s², with the same settings.
+- **The pose in a single frame does not get better, the motion does.** The body in each frame is still the model's.
 - Plain smoothing does most of the work. The feet and the ground bring what smoothing cannot: a third off the path error and 40 % off
   the remaining foot skate.
 - 15.7 of the 19.2 m/s² is not ours to win: that is what the reference scores against itself after the same 6 Hz filter.
@@ -140,8 +146,9 @@ video ─► virtual tripod ─► RF-DETR ─► HMR model ─► one body ─�
    is solved at once ([`motion.py`](bullettime/motion.py)). The body has to land on its 2D keypoints, must not accelerate without reason, and a
    planted foot has to stay where it is, on one flat ground whose height and tilt are estimated along the way. It is linear and
    block-banded, so a clip takes a fraction of a second. A contact that keeps moving in 3D loses its vote.
-4. **Colour from the rest of the clip.** Every vertex collects the pixels it was seen in, over the whole video, and keeps their weighted
-   median ([`paint.py`](bullettime/paint.py)). Pixels that look like the empty wall behind do not count.
+4. **Clothes from the rest of the clip.** The body keeps the pictures of up to four sharp frames that together show as much of it as possible, and
+   projects them back from where the camera stood ([`paint.py`](bullettime/paint.py)). What these do not show takes the median colour over the
+   whole video. Pixels that look like the empty wall behind do not count.
 5. **Gravity.** The centre of mass comes from the body and [textbook segment masses](https://doi.org/10.1016/0021-9290(95)00178-6)
    ([`gravity.py`](bullettime/gravity.py)).
 6. **Bullet time.** The viewer starts exactly at the recovered camera, so the 3D scene and the video line up. Then distance and field of
@@ -167,7 +174,7 @@ original to 0.02 mm.
 |---|---|
 | [`bullettime/`](bullettime/) | video to motion: estimator, rig, path solver, gravity, colours, export, command line |
 | [`viewer/`](viewer/) | the browser viewer, about 800 lines on top of three.js (`npm install && npm run build`) |
-| [`docs/`](docs/) | the live demo with three packed clips, 20 MB in total |
+| [`docs/`](docs/) | the live demo with three packed clips, 21 MB in total |
 | [`eval/`](eval/) | protocols, metrics, results, including the one that failed |
 | [`tests/`](tests/) | `pip install -r tests/requirements.txt && pytest` |
 

@@ -22,6 +22,10 @@ export function bodyGeometry(rig, clip) {
   g.setAttribute('aJoint', new THREE.BufferAttribute(rig.joint, 4));
   g.setAttribute('aWeight', new THREE.BufferAttribute(rig.weight, 4, true));
   g.setAttribute('aPaint', new THREE.BufferAttribute(clip.data.paint, 4, true));
+  const views = new THREE.InterleavedBuffer(clip.data.view_uv, 8);
+  g.setAttribute('aViewA', new THREE.InterleavedBufferAttribute(views, 4, 0, true));
+  g.setAttribute('aViewB', new THREE.InterleavedBufferAttribute(views, 4, 4, true));
+  g.setAttribute('aViewW', new THREE.BufferAttribute(clip.data.view_w, 4, true));
   g.computeVertexNormals();
   return g;
 }
@@ -78,11 +82,15 @@ vec2 toVideo(vec3 p) { return vec2((uK.x * p.x / p.z + uK.z) / uSize.x, 1.0 - (u
 `;
 
 // "Paint" throws the video back onto the body from where the camera stood. Skin the camera cannot see right now takes the colour it
-// had at another moment of the clip (uMemory; one colour per vertex, from paint.py). What was never seen stays a striped suit. uScan (metres above ground) is the height of the reveal sweep.
+// had at another moment of the clip (uMemory: pictures of a few good frames, uViews, and one colour per vertex for the rest, both from paint.py). What was never seen stays a striped suit. uScan (metres above ground) is the height of the reveal sweep.
 export function bodyMaterial(uniforms) {
   const m = new THREE.MeshStandardMaterial({ color: 0xc9c6bd, roughness: 0.78, metalness: 0.0 });
   return skinned(m, uniforms, function paint(sh) {
+    sh.vertexShader = 'attribute vec4 aViewA, aViewB, aViewW; varying vec4 vViewA, vViewB, vViewW;\n'
+      + sh.vertexShader.replace('vPaint = aPaint;', 'vPaint = aPaint; vViewA = aViewA; vViewB = aViewB; vViewW = aViewW;');
     sh.fragmentShader = `
+      uniform sampler2D uViews; varying vec4 vViewA, vViewB, vViewW;
+      vec3 picture(vec2 uv) { return texture2D(uViews, vec2(uv.x, 1.0 - uv.y)).rgb; }
       uniform float uPaint, uMemory, uScan, uScanOn, uTall; uniform vec3 uCentre, uUp, uScanColor; uniform float uGround; uniform sampler2D uSeen, uPlate;
       varying vec3 vCam; varying vec3 vCamN; varying vec3 vRest; varying vec4 vPaint;
       ${PROJECT}
@@ -95,7 +103,10 @@ export function bodyMaterial(uniforms) {
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.060, 0.082, 0.076), vec3(0.36, 0.46, 0.42), line * 0.55), suit);
       diffuseColor.rgb *= mix(1.0, 0.28, uMemory * (1.0 - suit));             // a pale head next to real skin would look like something the camera saw
       vec3 kept = mix(vPaint.rgb / 12.92, pow((vPaint.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, vPaint.rgb));
-      diffuseColor.rgb = mix(diffuseColor.rgb, kept * (1.0 + 0.45 * line * suit), uMemory * smoothstep(0.25, 0.75, vPaint.a));
+      float known = dot(vViewW, vec4(1.0));
+      vec3 sharp = (vViewW.x * picture(vViewA.xy) + vViewW.y * picture(vViewA.zw) + vViewW.z * picture(vViewB.xy) + vViewW.w * picture(vViewB.zw)) / max(known, 1e-3);
+      kept = mix(kept, sharp, smoothstep(0.1, 0.9, known));
+      diffuseColor.rgb = mix(diffuseColor.rgb, kept, uMemory * smoothstep(0.25, 0.75, max(vPaint.a, known)));
     `).replace('#include <opaque_fragment>', /* glsl */`
       vec3 cam = vCam + uCentre;
       vec2 uv = toVideo(cam);

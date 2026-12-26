@@ -60,6 +60,8 @@ async function openClip(name) {
   const texLoader = new THREE.TextureLoader();
   const plate = await texLoader.loadAsync(`${clip.url}/plate.jpg`);
   plate.colorSpace = THREE.SRGBColorSpace;
+  const views = await texLoader.loadAsync(`${clip.url}/views.jpg`);
+  views.colorSpace = THREE.SRGBColorSpace; views.anisotropy = 4;
   video.src = `${clip.url}/video.mp4`; video.muted = true; video.loop = false; video.load();
   await new Promise((ok, bad) => { video.onloadeddata = ok; video.onerror = () => bad(new Error('video')); });
   if (S) { scene.remove(S.world); S.cove.group.removeFromParent(); S.dispose(); }
@@ -70,7 +72,7 @@ async function openClip(name) {
   const project = { uVideo: { value: videoTexture }, uK: { value: new THREE.Vector4(c.fx, c.fy, c.cx, c.cy) }, uSize: { value: new THREE.Vector2(c.width, c.height) } };
   const bones = { uBones: { value: boneTexture(clip) }, uFrame: { value: 0 } };
   const look = { uPaint: { value: 1 }, uMemory: { value: 1 }, uScan: { value: 0 }, uScanOn: { value: 0 }, uCentre: { value: centre }, uUp: { value: up }, uGround: { value: clip.ground.height },
-    uScanColor: { value: new THREE.Color(SCAN) }, uSeen: { value: seenTarget.texture }, uPlate: { value: plate } };
+    uScanColor: { value: new THREE.Color(SCAN) }, uSeen: { value: seenTarget.texture }, uPlate: { value: plate }, uViews: { value: views } };
   const geometry = bodyGeometry(rigData, clip);
   geometry.computeBoundingBox(); look.uTall = { value: geometry.boundingBox.max.y };
 
@@ -147,7 +149,7 @@ async function openClip(name) {
   scene.add(place.group); place.material.uniforms.uPlate.value = plate;
 
   S = { clip, world, body, bones, look, ghosts, trails, skeleton, reference, gravity, M, arcs, plumb, bead, ring, comPath, rivals, V, R, J, nJ, cove: place, seenScene, seenCam, hips,
-    dispose() { geometry.dispose(); bones.uBones.value.dispose(); plate.dispose(); [...trails, ...rivals, skeleton, reference, gravity].forEach((l) => { l.removeFromParent(); l.geometry?.dispose(); }); } };
+    dispose() { geometry.dispose(); bones.uBones.value.dispose(); plate.dispose(); views.dispose(); [...trails, ...rivals, skeleton, reference, gravity].forEach((l) => { l.removeFromParent(); l.geometry?.dispose(); }); } };
   let top = 0; for (let i = 1; i < J.length; i += 3) top = Math.max(top, J[i]);
   rig.setClip(clip, W, hips, top);
   Object.assign(show, DEFAULT, clip.show || {}); toggles();

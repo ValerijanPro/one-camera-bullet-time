@@ -3,7 +3,7 @@
     <out>/rig.bin           faces, skinning weights          (once)
     <out>/<clip>/clip.json  camera, ground, layout of the binary, measurements
     <out>/<clip>/clip.bin   rest mesh, bones per frame, joints, reference joints
-    <out>/<clip>/video.mp4, plate.jpg, poster.jpg
+    <out>/<clip>/video.mp4, plate.jpg, views.jpg, poster.jpg
 """
 from __future__ import annotations
 
@@ -172,6 +172,10 @@ def export_clip(video: str | Path, m: Motion, rig: Rig, out: Path, name: str, ti
     p.add("bone_s", bones[..., 7])
     p.add("joints", m.joints[start:stop])
     p.add("paint", paint.result(plate))
+    sheet, where, weight = paint.views(plate)
+    save("views.jpg", sheet, 86)
+    p.add("view_uv", where)
+    p.add("view_w", weight)
     if reference is not None:
         p.add("reference", reference[start:stop].astype(np.float32))
     if gravity:

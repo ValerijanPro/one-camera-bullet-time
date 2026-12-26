@@ -50,3 +50,25 @@ def test_paint_forgets_the_wall():
         p.add(red if t < 4 else white, V, uv, solid)
     c = p.result(plate=white)
     assert np.abs(c[:, :3].astype(int) - [200, 0, 0]).max() < 5 and c[:, 3].min() == 255
+
+
+def test_a_number_on_the_back_stays_readable():
+    """A striped shirt, seen in four frames and far too fine for one colour per vertex; in the other frames the mesh lies on the wall."""
+    n = 12
+    gx, gy = np.meshgrid(np.linspace(-0.5, 0.5, n), np.linspace(-0.5, 0.5, n))
+    V = np.stack([gx.ravel(), gy.ravel(), np.full(n * n, 5.0)], 1)
+    i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
+    faces = np.concatenate([np.stack([i, i + 1, i + n], 1), np.stack([i + 1, i + n + 1, i + n], 1)])
+    uv = V[:, :2] * 150 + 100
+    wall, solid, shirt = np.full((200, 200, 3), 240, np.uint8), np.full((200, 200), 2, np.uint8), np.zeros((200, 200, 3), np.uint8)
+    shirt[:, (np.arange(200) // 4) % 2 == 0] = [0, 0, 120]
+    p = Paint(faces)
+    for t in range(10):
+        p.add(shirt if t < 4 else wall, V, uv, solid)
+    sheet, where, weight = p.views(plate=wall)
+    assert weight.sum(1).min() > 200                                             # every vertex has a picture
+    best = where.reshape(len(V), -1, 2)[np.arange(len(V)), weight.argmax(1)] / 65535 * sheet.shape[1::-1]
+    left, right = best[0], best[n - 1]                                           # along the top edge of the shirt, between the vertices too
+    x = np.linspace(left[0] + 2, right[0] - 2, 100).astype(int)
+    row = sheet[int(left[1]) + 5, x].astype(int)
+    assert row[:, 0].max() < 10 and np.ptp(row[:, 2]) > 100                      # no wall, and the stripes are still there

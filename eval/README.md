@@ -2,6 +2,7 @@
 
 Three questions: [does this project improve the motion?](#held-out-athlete-8a59-30-videos-6580-frames) (yes),
 [can physics replace a reference?](#can-physics-replace-a-reference) (no), [can gravity tell the time?](#can-gravity-tell-the-time) (yes, if somebody jumps).
+And a model that came later: [SAM 3D Body](#sam-3d-body-added-later).
 
 The rules are in [PROTOCOL.md](PROTOCOL.md), the numbers of every single video in [`results_8a59.json`](results_8a59.json) (held out) and
 [`results_1e28.json`](results_1e28.json) (development).
@@ -74,7 +75,39 @@ written before the first score. Held-out athlete, scored once: 30 videos, 27 jum
 - How far from its true place the athlete stands, median over the videos ([`distance.py`](distance.py), descriptive, added afterwards):
   InstantHMR medium + fit 1.4 m, NLF-L 3.4 m, at 18 m from the camera; InstantHMR is closer in 30 of 30. On the development athlete 0.2
   and 1.8 m. The motion error above does not show this, because it removes one constant offset per video.
-- SAM 3D Body was added later, see below.
+- SAM 3D Body was added later, [see below](#sam-3d-body-added-later).
+
+## SAM 3D Body, added later
+
+Scored on 26 December 2026, after everything above, on the same 30 videos, person boxes and cameras ([`added.py`](added.py)). The five models above still
+decide which foot stands still and when somebody is in the air, so their rows do not change and the new row can stand next to them. There
+was no criterion, and nothing was tuned for it. Difference: SAM 3D Body minus the other model, mean over the videos.
+
+| | SAM 3D Body | against InstantHMR medium + fit | lower in | against NLF-L | lower in |
+|---|---:|---:|---:|---:|---:|
+| pose error | 37.5 mm | −6.6 [−7.4, −5.9] | 30 of 30 | −4.2 [−6.1, −2.3] | 27 of 30 |
+| slide | 282 cm/s | −290 [−330, −252] | 30 of 30 | −70 [−104, −37] | 22 of 30 |
+| stretch | 2.1 % | −0.4 [−0.5, −0.3] | 27 of 30 | +0.7 [+0.5, +1.0] | 5 of 30 |
+| motion error | 252 mm | −101 [−134, −69] | 27 of 30 | −93 [−124, −61] | 28 of 30 |
+| distance from the true place (median 1.7 m) | | +0.35 m [+0.26, +0.45] | 2 of 30 | −1.67 m [−1.79, −1.56] | 30 of 30 |
+
+Median g 10.9 m/s² (27 jumps), body size 1.08.
+
+With this project on top, known camera, settings unchanged since they were chosen for InstantHMR on the development athlete:
+
+| | InstantHMR, raw | InstantHMR, full | SAM 3D Body, raw | SAM 3D Body, full |
+|---|---:|---:|---:|---:|
+| PA-MPJPE, mm | 44.2 | 43.4 | 37.5 | 37.1 |
+| MPJPE, mm | 73.4 | 72.4 | 69.5 | 69.1 |
+| Accel, m/s² | 54.9 | 19.2 | 35.5 | 18.3 |
+| Path, mm | 330 | 123 | 234 | 112 |
+| Foot skate, cm/s | 561 | 39 | 286 | 26 |
+| Peak hand speed error, km/h | 36.4 | 2.7 | 19.5 | 2.4 |
+| Peak foot speed error, km/h | 38.0 | 1.7 | 19.9 | 1.5 |
+
+What to keep in mind: only the body decoder runs, without the second look at each hand that Meta's `full` mode takes (on three frames the two modes differed
+by 0 to 18 cm, mostly in where the person stands); the weights are a half-precision copy; one athlete. Per video:
+[`results_added_8a59.json`](results_added_8a59.json).
 
 ## Can gravity tell the time?
 
