@@ -54,6 +54,14 @@ def run(a) -> None:
             a.moment -= a.span[0] if a.span else 0
         w, h, fps = probe(src)
         camera = Camera(a.focal, a.focal, w / 2, h / 2, w, h) if a.focal else Camera.guess(w, h)
+    else:
+        from .steady import stands_still
+        s = stands_still(src, start, stop)
+        if s and s["zoom"] > 0.02:
+            print(f"  WARNING: the camera zooms by {s['zoom']:.0%}. One camera cannot tell that from a person who comes closer, so the feet will slide. "
+                  "Choose a --span without zoom")
+        elif s and s["travel"] > 0.02:
+            print(f"  WARNING: the camera moves by {s['travel']:.0%} of the picture; try --steady")
     print(f"{src.name}: {w}x{h}, {fps:.2f} fps, focal {camera.f:.0f} px ({'given' if a.focal else 'assumed'})")
     t = time.time()
     if a.model == "sam-3d-body":

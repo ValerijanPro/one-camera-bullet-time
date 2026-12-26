@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from bullettime.paint import Paint
-from bullettime.steady import camera_motion, steady
+from bullettime.steady import camera_motion, stands_still, steady
 from bullettime.video import frames, write_h264
 
 
@@ -29,10 +29,25 @@ def test_a_panning_camera_stands_still(tmp_path):
     assert s["travel"] == pytest.approx(96 / 1280, abs=0.01) and np.abs(out[middle] - out[middle][:1]).mean() < 4
 
 
+def test_a_zoom_is_noticed(tmp_path):
+    W, T = wall(), 25
+    look = lambda k: cv2.warpAffine(W, np.float32([[k, 0, 640 - 800 * k], [0, k, 360 - 450 * k]]), (1280, 720))       # noqa: E731
+    write_h264(tmp_path / "zoom.mp4", [look(1 + 0.1 * t / (T - 1)) for t in range(T)], 25, crf=12)
+    s = stands_still(tmp_path / "zoom.mp4", 0, T)
+    assert s["zoom"] == pytest.approx(0.10, abs=0.005)
+
+    def person(t):                                                              # somebody walks through the picture of a camera on a tripod
+        return cv2.rectangle(look(1), (200 + 20 * t, 200), (360 + 20 * t, 700), (30, 30, 30), -1)
+    write_h264(tmp_path / "tripod.mp4", [person(t) for t in range(T)], 25, crf=12)
+    s = stands_still(tmp_path / "tripod.mp4", 0, T)
+    assert s["zoom"] < 0.002 and s["travel"] < 0.002
+
+
 def test_nothing_to_hold_on_to(tmp_path):
     write_h264(tmp_path / "grey.mp4", [np.full((360, 640, 3), 128, np.uint8)] * 9, 25)
     with pytest.raises(SystemExit, match="too little"):
         camera_motion(tmp_path / "grey.mp4", 0, 9)
+    assert stands_still(tmp_path / "grey.mp4", 0, 9) is None
 
 
 def test_paint_forgets_the_wall():

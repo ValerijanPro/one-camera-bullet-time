@@ -50,6 +50,18 @@ def camera_motion(video: str | Path, start: int, stop: int, step: int = 4) -> tu
     return CubicSpline(keys, p)(np.arange(keys[-1] + 1)), worst
 
 
+def stands_still(video: str | Path, start: int, stop: int) -> dict | None:
+    """How much the camera zooms (0.02 = 2 %) and moves (share of the width) over the span; None if the background is too plain to tell."""
+    w, h, fps = probe(video)
+    try:
+        p, _ = camera_motion(video, start, stop, step=max(2, round(fps / 3)))
+    except SystemExit:
+        return None
+    size, high = np.hypot(p[:, 0], p[:, 1]), WIDTH * h / w
+    centre = np.stack([p[:, 0] * WIDTH / 2 - p[:, 1] * high / 2 + p[:, 2], p[:, 1] * WIDTH / 2 + p[:, 0] * high / 2 + p[:, 3]], 1)
+    return {"zoom": float(size.max() / size.min() - 1), "travel": float(np.ptp(centre, axis=0).max() / WIDTH)}
+
+
 def steady(video: str | Path, start: int, stop: int, out: str | Path, seen: float = 0.6, max_width: int = 2560) -> dict:
     """Write frames start..stop-1 as if filmed from a tripod. The picture is cropped to what at least `seen` of the frames show; where a
     frame does not reach, the background of the others is filled in."""

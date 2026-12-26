@@ -1,6 +1,7 @@
 """38 handshakes, one stage, one camera. The palms of two people who shake hands touch; how far apart are they in 3D?
 Rules: PROTOCOL_HANDSHAKES.md, written first.
 
+    python -m eval.handshakes --clips CLIPS --cache FOLDER --infer boxes             # who is where; fine without a GPU
     python -m eval.handshakes --clips CLIPS --cache FOLDER --infer sam-3d-body       # and instanthmr; needs a GPU
     python -m eval.handshakes --cache FOLDER --write
 
@@ -10,14 +11,13 @@ ffmpeg -ss FROM-1 -t TO-FROM+2 -i g20.mp4 -an -crf 12 00.mp4
 from __future__ import annotations
 
 import argparse
-import gc
 import json
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from bullettime.hmr import BodyEstimator, Camera, Track, _iou
+from bullettime.hmr import BodyEstimator, Camera, Track, _iou, add_instanthmr_to_path
 from bullettime.motion import Settings, clean
 from bullettime.pair import HIPS, apart, palm, same_floor
 from bullettime.rig import Rig
@@ -69,20 +69,17 @@ def infer(clips: Path, greetings: list[dict], cache: Path, model: str, only: lis
     w, h, fps = probe(clips / "00.mp4")
     cam, estimator, net = Camera.guess(w, h), None, None
     todo = [k for k in only or range(len(greetings)) if not (cache / model / f"{k:02d}.npz").exists()]
-    for d in ("boxes", model):
-        (cache / d).mkdir(parents=True, exist_ok=True)
-
-    def some(k):
-        return (im for i, im in enumerate(prefetch(frames(clips / f"{k:02d}.mp4"))) if i % STEP == 0)
-    for k in todo:                                                              # who is where first; the two networks need not fit in memory together
-        if not (cache / "boxes" / f"{k:02d}.npz").exists():
-            estimator = estimator or BodyEstimator()
-            boxes, shot = two_people(some(k), estimator.detector)
+    (cache / model).mkdir(parents=True, exist_ok=True)
+    some = lambda k: (im for i, im in enumerate(prefetch(frames(clips / f"{k:02d}.mp4"))) if i % STEP == 0)      # noqa: E731
+    if model == "boxes":
+        add_instanthmr_to_path()
+        from instanthmr.detector import PersonDetector
+        detector = PersonDetector("medium", 0.4, 8)
+        for k in todo:
+            boxes, shot = two_people(some(k), detector)
             np.savez_compressed(cache / "boxes" / f"{k:02d}.npz", box=boxes, shot=shot)
             print("boxes", k, greetings[k]["name"], len(boxes), "frames", flush=True)
-    if model == "sam-3d-body":
-        estimator = None
-        gc.collect()
+        return
     for k in todo:
         z = np.load(cache / "boxes" / f"{k:02d}.npz")
         boxes, shot, index, parts, held = z["box"], z["shot"], [], [], []
@@ -205,7 +202,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True)
     ap.add_argument("--clips")
-    ap.add_argument("--infer", choices=("sam-3d-body", "instanthmr"))
+    ap.add_argument("--infer", choices=("boxes", "sam-3d-body", "instanthmr"))
     ap.add_argument("--only", type=int, nargs="*")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()

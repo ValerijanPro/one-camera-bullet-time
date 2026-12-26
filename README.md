@@ -139,9 +139,9 @@ python -m bullettime run my_video.mp4                    # yours
 | `--horizon 915` | the horizon is at this row of pixels, not at half height: a cropped video, or a camera near the ground |
 
 **What to film:** one person, whole body in the picture, flat ground, no cuts, **no zoom**. A tripod is best. A camera that zooms while it films makes the feet slide,
-because one camera cannot tell a zoom from a person who comes closer.
+because one camera cannot tell a zoom from a person who comes closer. The program looks at the background first and warns you.
 
-A clip of 9 seconds (216 frames) takes 64 seconds on an RTX 3090, from starting the program to the finished 3D scene. The first
+A clip of 9 seconds (216 frames) takes a little over a minute on an RTX 3090, from starting the program to the finished 3D scene. The first
 run also downloads the weights. To see the demo clips without installing any model: `python -m bullettime view --out docs`.
 
 ## How it works
