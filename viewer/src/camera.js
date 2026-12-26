@@ -9,7 +9,8 @@ const NEAR_DISTANCE = 5.2, NEAR_HALF_HEIGHT = 1.28;
 export class Rig {
   constructor(camera) { this.camera = camera; this.az = 0; this.el = 0; this.zoom = 1; this.vAz = 0; this.vEl = 0; this.home = null; this.pad = 0; }
 
-  setClip(clip, W, hipsWorld, top = 1.9) {                                 // top: how high the athlete reaches
+  setClip(clip, W, hipsWorld, top = 1.9, wide = 0) {                       // top: how high the athlete reaches; wide: metres that have to fit across
+    this.wide = wide;
     this.half = Math.max(NEAR_HALF_HEIGHT, top / 2 + 0.22); this.middle = Math.max(0.98, top / 2 + 0.02);
     const c = clip.camera, axis = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(W);
     this.source = new THREE.Vector3().applyMatrix4(W);
@@ -61,7 +62,7 @@ export class Rig {
     // source end: the video covers the window and follows the athlete if the window is too narrow or too flat to show all of it;
     // free end: narrow windows crop the sides, not the athlete. pad: share of the window's height that the controls cover.
     const c = this.clip, pad = this.pad, clamp = (x, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(x, lo), hi));
-    const sourceTan = this.sourceTan * Math.min(1, this.sourceAspect / cam.aspect);
+    const sourceTan = Math.max(this.sourceTan * Math.min(1, this.sourceAspect / cam.aspect), Math.min(this.wide / 2 / far, this.sourceTan * this.sourceAspect) / cam.aspect);
     const half = (sourceTan * far * (1 - s) + this.half * Math.max(1, 1.05 / cam.aspect) / (1 - pad) * s) * this.zoom, tan = half / dist;
     const hv = sourceTan * c.fy, hu = sourceTan * cam.aspect * c.fy, u = this.athleteU[i] + (this.athleteU[Math.min(i + 1, n - 1)] - this.athleteU[i]) * (f - i);
     const x = (clamp(u, hu, c.width - hu) - c.cx) / c.fx, y = -(clamp(this.athleteV + hv * pad, hv, c.height - hv + 2 * hv * pad) - c.cy) / c.fy;

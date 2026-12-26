@@ -170,7 +170,8 @@ async function openClip(name) {
   S = { clip, world, bodies, bones, J2, floorLine, ring2, palms, look, ghosts, trails, skeleton, reference, gravity, M, arcs, plumb, bead, ring, comPath, rivals, V, R, J, nJ, cove: place, seenScene, seenCam, hips,
     dispose() { for (const b of bodies) { b.geometry.dispose(); b.bones.uBones.value.dispose(); } plate.dispose(); views.dispose(); [...trails, ...rivals, skeleton, reference, gravity].forEach((l) => { l.removeFromParent(); l.geometry?.dispose(); }); } };
   let top = 0; for (const a of J2 ? [J, J2] : [J]) for (let i = 1; i < a.length; i += 3) top = Math.max(top, a[i]);
-  rig.setClip(clip, W, hips, top);
+  let wide = 0; if (J2) for (const a of [J, J2]) for (let i = 0; i < a.length; i += 3) wide = Math.max(wide, 2 * Math.abs(a[i] - hips[Math.floor(i / 3 / nJ)].x) + 0.4);
+  rig.setClip(clip, W, hips, top, wide);
   Object.assign(show, DEFAULT, clip.show || {}); toggles();
   state.clip = name; state.frame = 0; state.shown = 0;
   panel.setClip(clip);
