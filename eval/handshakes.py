@@ -143,6 +143,16 @@ class Greeting:
                 joined.append([a, b])
         return tuple(int(x) for x in max(joined, key=lambda s: s[1] - s[0]))
 
+    def settle(self, grip: tuple[int, int]) -> int:
+        """The host stands on the right while the hands are together. In a hug the two boxes can change owner; put that right. Returns how often."""
+        x, n = self.box[..., [0, 2]].mean(-1), 0
+        edge = np.flatnonzero(np.diff(np.r_[-1, np.where(self.both, self.shot, -1), -1]))
+        for s, e in zip(edge[:-1], edge[1:]):
+            t = np.arange(max(s, grip[0]), min(e, grip[1]))
+            if self.both[s] and len(t) and np.mean(x[t, 0] < x[t, 1]) > 0.5:
+                self.box[s:e], self.at[s:e], n = self.box[s:e, ::-1].copy(), self.at[s:e, ::-1].copy(), n + 1
+        return n
+
     def track(self, t: np.ndarray, who: int) -> Track:
         return Track(self.fps, self.cam, self.box[t, who], *(self.get(k, t, who) for k in ("mhr", "shape", "trans", "joints", "joints_2d")), np.ones(len(t), bool))
 
@@ -194,7 +204,8 @@ def answers(rows: list[dict], eye: dict) -> dict:
             out[m] |= {"host_m": [round(float(x), 3) for x in (np.median(host), *np.percentile(host, [5, 95]))]}
     off = [abs(r[k] - eye[str(r["n"])][i]) for r in rows if str(r["n"]) in eye and "start" in r for i, k in enumerate(("start", "end")) if isinstance(eye[str(r["n"])][i], (int, float))]
     if off:
-        out["grip"] = {"compared": len(off), "median_error_s": round(float(np.median(off)), 2), "within_0.2_s": int(sum(o <= 0.2 for o in off)), "met": bool(np.median(off) <= 0.2)}
+        out["grip"] = {"compared": len(off), "median_error_s": round(float(np.median(off)), 2), "within_0.2_s": int(sum(o <= 0.2 for o in off)),
+                       "largest_error_s": round(float(max(off)), 2), "met": bool(np.median(off) <= 0.2)}
     return out
 
 
@@ -221,9 +232,12 @@ def main() -> None:
             G = Greeting(path)
             if model == "sam-3d-body":
                 grip = G.grip()
+                if grip and G.settle(grip):
+                    grip = G.grip()
                 if grip:
                     row |= {"start": round(grip[0] / G.fps, 2), "end": round(grip[1] / G.fps, 2), "seconds": round((grip[1] - grip[0]) / G.fps, 1)}
             if grip:
+                G.settle(grip)
                 row[model] = measure(G, rig, grip)
         out.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)

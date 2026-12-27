@@ -1,7 +1,8 @@
 # Evaluation
 
-Three questions: [does this project improve the motion?](#held-out-athlete-8a59-30-videos-6580-frames) (yes),
-[can physics replace a reference?](#can-physics-replace-a-reference) (no), [can gravity tell the time?](#can-gravity-tell-the-time) (yes, if somebody jumps).
+Four questions: [does this project improve the motion?](#held-out-athlete-8a59-30-videos-6580-frames) (yes),
+[can physics replace a reference?](#can-physics-replace-a-reference) (no), [can gravity tell the time?](#can-gravity-tell-the-time) (yes, if somebody jumps),
+[do the hands of two people meet?](#handshakes-an-error-that-needs-no-reference) (almost, once both stand on one floor).
 And a model that came later: [SAM 3D Body](#sam-3d-body-added-later).
 
 The rules are in [PROTOCOL.md](PROTOCOL.md), the numbers of every single video in [`results_8a59.json`](results_8a59.json) (held out) and
@@ -139,6 +140,45 @@ of one camera.
 This is a check, not a held-out test: the clock was written after both athletes had been seen. One of the seven jumps, which the first
 clock did not answer, comes out 22 % off. Per video: [`results_clock.json`](results_clock.json).
 
+## Handshakes: an error that needs no reference
+
+When two people shake hands, their palms touch. A reconstruction that puts the two hands apart is wrong by that much, and nobody needs a reference to say so.
+At the [G20 summit in New Delhi](https://www.youtube.com/watch?v=SVB66nWk9dQ) one host received 38 guests on one stage, in front of one camera that does not
+move. Rules, written first: [PROTOCOL_HANDSHAKES.md](PROTOCOL_HANDSHAKES.md). Every greeting: [`results_handshakes.json`](results_handshakes.json), made by
+[`handshakes.py`](handshakes.py).
+
+Gap between the two palms, median over the frames of a grip, then over 37 greetings:
+
+| | alone | across, depth | same floor | across, depth | smaller in | Criterion: at most half |
+|---|---:|---:|---:|---:|---:|---|
+| SAM 3D Body | 21.1 cm | 3.0, 21.1 | 6.7 cm | 2.5, 5.2 | 34 of 37 | met |
+| InstantHMR | 24.4 cm | 3.5, 24.2 | 9.8 cm | 3.4, 8.3 | 34 of 37 | met |
+
+*Alone*: each body where the model puts it. *Same floor*: the guest is scaled about the camera until both stand on one floor; this changes nothing in the
+picture, and the hands have no say in it. The best possible value is about 4 cm, because the hand of the body model is 4 cm thick and the gap is measured from
+middle to middle.
+
+- **One greeting is missing.** While the hands of Luiz Inácio Lula da Silva and the host are together, only the closer camera is shown, and the rule asks for the wide one.
+- **In three greetings the gap grew.** With SAM 3D Body: Sheikh Hasina (4 to 9 cm), Joko Widodo (8 to 13 cm), Li Qiang (3.4 to 4.0 cm). With InstantHMR:
+  Joko Widodo (5 to 11 cm), Olaf Scholz (7 to 10 cm), Pravind Jugnauth (8 to 10 cm).
+- The largest gap that stays, 15 cm (InstantHMR: 22 cm), belongs to a guest in a robe that reaches the floor. The feet are hardly visible, and
+  the floor is found from the feet. That is a likely reason, not a tested one.
+- Where a gap comes from: the more the two bodies disagree about the floor, the further apart are the hands (correlation 0.95 over the 37 greetings; computed afterwards).
+- **A small gap does not prove a good body.** This tests one point on each person, on one stage, with a flat floor.
+
+**How long is a grip?** Start and end were read off the frames by eye in ten greetings, then compared with the program. Median error 0.07 s, so the criterion
+(0.2 s) is met. But it was a soft criterion: 13 of the 20 times are within 0.2 s, and the worst is 23 s off, because the guest hides the hands and the program
+takes that for the end. A hug can also count as a grip. The lengths are in the file, and **no single one of them should be quoted**.
+
+**How repeatable is it?** The same person, the host, is measured in all 37 greetings: 1.70 m with SAM 3D Body (5th to 95th percentile 1.69 to 1.71), 1.70 m with
+InstantHMR (1.69 to 1.72). Repeatable is not the same as right: one camera cannot know the absolute size, and nothing here checks it.
+
+One thing was changed on the way. After a hug, the program took the guest for the host in the greetings of Mohamed bin Zayed Al Nahyan and, in the closer
+shot, of Lula. This showed in the pictures, after the results of eight other greetings had been seen. The host now is whoever stands on the right during the grip. It
+changed one gap, from 6.0 to 6.6 cm.
+
+The numbers are about hands and centimetres. They say nothing about how people get along.
+
 ## What the numbers do not say
 
 - Two athletes, one field, tripod cameras. Other body shapes, clothes and places are untested.
@@ -170,6 +210,11 @@ python -m eval.clock --cache cache
 # SAM 3D Body: set the variables described in bullettime/sam3dbody.py
 python -m eval.sam3dbody --cache cache --out cache/sam --subject 8a59    # GPU
 python -m eval.added --cache cache --added cache/sam --subject 8a59
+
+# handshakes: CLIPS holds 00.mp4 to 37.mp4, cut as handshakes.py describes; boxes first, then the two models on a GPU
+for m in boxes sam-3d-body instanthmr; do python -m eval.handshakes --clips CLIPS --cache cache/g20 --infer $m; done
+python -m eval.handshakes --cache cache/g20 --write
+python -m eval.handshakes_figure
 
 # rebuilds docs/data; FOLDER holds the clips listed in footage.json, downloaded by hand
 python -m eval.make_demo --footage FOLDER --cache cache/demo

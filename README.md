@@ -46,7 +46,27 @@ G20 summit, New Delhi, 2023: Narendra Modi receives Joe Biden. Each of them is r
 gives the answer away: **the palms touch**. The gap between the two hands in 3D is an error that anybody can measure, without a reference.
 
 Straight from the model, SAM 3D Body, the hands are 27 cm apart. But both people stand on the same floor. With both bodies put on one
-([`pair.py`](bullettime/pair.py)), the gap falls to 4 cm, about what lies between two real palms.
+([`pair.py`](bullettime/pair.py)), the gap falls to 4 cm, which is what two palms that touch should give.
+
+One handshake proves little. The same host received 38 guests on that stage, one after the other, so all of them were measured:
+
+| Gap between two palms that touch, median of 37 handshakes | Each body alone | Both on one floor | Smaller in |
+|---|---:|---:|---:|
+| SAM 3D Body | 21.1 cm | **6.7 cm** | 34 of 37 |
+| InstantHMR | 24.4 cm | 9.8 cm | 34 of 37 |
+
+<details>
+<summary><b>Every greeting, one by one</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/handshakes-dark.svg">
+  <img src="docs/media/handshakes-light.svg" alt="37 handshakes. For each, two dots: the gap between the palms with each body alone, up to 93 cm, and with both on one floor, 3 to 15 cm">
+</picture>
+
+</details>
+
+The criterion, at most half the gap, was written down before the first number. With each model the gap grew in three greetings, and the 38th has no
+wide shot of the handshake. What else went wrong is in [`eval/`](eval/README.md#handshakes-an-error-that-needs-no-reference).
 
 The bodies are plain on purpose: this measures a handshake and does not make pictures of people that no camera took.
 

@@ -68,3 +68,16 @@ def test_a_horizon_does_not_move_the_outlines():
     image, cam = np.zeros((1080, 1920, 3), np.uint8), Camera(1000, 1000, 960, 540, 1920, 1080)
     a, b = e.outline(image, cam), e.outline(image, Camera(1000, 1000, 960, 915, 1920, 1080))
     assert a.sum() > 30000 and (a == b).all() and np.isclose(np.nonzero(a)[0].mean(), 540, atol=1)
+
+
+def test_two_people_who_swapped_boxes_in_a_hug_are_put_right():
+    """The host stands on the right while the hands are together (eval/handshakes.py)."""
+    from eval.handshakes import Greeting
+    g, n = object.__new__(Greeting), 30
+    left, right = [100, 0, 200, 900], [300, 0, 400, 900]
+    g.shot, g.both, g.at = np.repeat([0, 1], n // 2), np.ones(n, bool), np.arange(2 * n).reshape(n, 2)
+    g.box = np.tile(np.array([right, left], np.float32), (n, 1, 1))
+    g.box[15:] = g.box[15:, ::-1].copy()                                                           # the second shot: host and guest exchanged
+    before = g.at.copy()
+    assert g.settle((5, 25)) == 1 and g.settle((5, 25)) == 0
+    assert (g.box[:, 0, 0] == 300).all() and (g.at[:15] == before[:15]).all() and (g.at[15:] == before[15:, ::-1]).all()
